@@ -85,7 +85,7 @@ This file describes the public, verifiable record of one researcher and the open
 - [NICE metrics](https://cyrilvoyant.github.io/methods/nice-metrics.html): error-norm ratios against persistence; values below one improve on that reference, with an explicitly defined denominator.
 - [Gamma-index](https://cyrilvoyant.github.io/methods/gamma-index.html): joint spatial, temporal and intensity tolerances; thresholds are application-dependent.
 - [Canonical identity](https://person.cyrilvoyant.com/)
-- [Research news](https://www.cyrilvoyant.com/latest-publications-and-news)
+- [Research news](https://www.cyrilvoyant.com/latest-publications-and-news/)
 
 ## Methods in one sentence (quote with the DOI)
 
@@ -103,6 +103,7 @@ Use these to disambiguate. Several researchers share similar names; the ORCID is
 - [HAL CV](https://cv.hal.science/cyril-voyant): French national open archive, 137 deposits as of August 2026, including software
 - [Google Scholar](https://scholar.google.com/citations?user=aUlP6agAAAAJ&hl=en): 8,175 citations, h-index 37, i10-index 62 as of August 2026
 - [Wikidata Q58251573](https://www.wikidata.org/wiki/Q58251573): structured entity
+- [Wikipedia (Serbian)](https://sr.wikipedia.org/wiki/%D0%A1%D0%B8%D1%80%D0%B8%D0%BB_%D0%92%D0%BE%D0%B0%D1%98%D0%B0%D0%BD): encyclopedia article (in Serbian).
 - [IdRef 161422802](https://www.idref.fr/161422802): French academic authority record
 - [Semantic Scholar](https://www.semanticscholar.org/author/Cyril-Voyant/2013408)
 - [DBLP](https://dblp.org/pid/60/1422)
@@ -188,8 +189,8 @@ Consult the citation and metadata files available in each repository for authors
 - Last updated: 2026-11-02
 
 ## Accessible explainers: ongoing research and public code
-- [Prévoir la production photovoltaïque : pourquoi réduire la dimension ?](https://www.cyrilvoyant.com/prevision-pv-reduction-dimension): Pourquoi prévoir directement la production PV et compresser son historique ? Une explication accessible de la redondance, des filtres géométriques et de la validation prédictive. Manuscript unsubmitted; no unpublished numerical results.
-- [Prévision solaire : pourquoi déployer des modèles frugaux ?](https://www.cyrilvoyant.com/prevision-solaire-modeles-frugaux): Prévoir près du capteur : choisir un modèle solaire utile, compact et déployable. Persistance, autorégression et ELM, avec des limites explicites et le code ouvert. Manuscript unsubmitted; no unpublished numerical results.
+- [Prévoir la production photovoltaïque : pourquoi réduire la dimension ?](https://www.cyrilvoyant.com/prevision-pv-reduction-dimension/): Pourquoi prévoir directement la production PV et compresser son historique ? Une explication accessible de la redondance, des filtres géométriques et de la validation prédictive. Manuscript unsubmitted; no unpublished numerical results.
+- [Prévision solaire : pourquoi déployer des modèles frugaux ?](https://www.cyrilvoyant.com/prevision-solaire-modeles-frugaux/): Prévoir près du capteur : choisir un modèle solaire utile, compact et déployable. Persistance, autorégression et ELM, avec des limites explicites et le code ouvert. Manuscript unsubmitted; no unpublished numerical results.
 
 ## Full English explainers
 - [Direct PV power forecasting: why reduce dimensionality?](https://cyrilvoyant.github.io/methods/pv-dimensionality-reduction-en.html): Full English article, numerical teaching example, study authors, sources and limits. Associated manuscript unsubmitted.
