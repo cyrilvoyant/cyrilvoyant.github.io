@@ -106,7 +106,9 @@
       "name": "Centre Observation, Impacts, Énergie (O.I.E.)",
       "alternateName": "O.I.E.",
       "url": "https://www.oie.minesparis.psl.eu/"
-    }
+    },
+    "identifier": "https://ror.org/04y8cs423",
+    "sameAs": "https://ror.org/04y8cs423"
   },
   "workLocation": {
     "@type": "Place",
@@ -120,7 +122,9 @@
       "affiliation": {
         "@type": "Organization",
         "name": "Mines Paris – PSL University",
-        "url": "https://www.minesparis.psl.eu/"
+        "url": "https://www.minesparis.psl.eu/",
+        "identifier": "https://ror.org/04y8cs423",
+        "sameAs": "https://ror.org/04y8cs423"
       }
     },
     {
@@ -140,7 +144,15 @@
       "affiliation": {
         "@type": "Organization",
         "name": "Faculty of Engineering, University of Kragujevac",
-        "url": "https://fin.kg.ac.rs/en/"
+        "url": "https://fin.kg.ac.rs/en/",
+        "parentOrganization": {
+          "@type": "CollegeOrUniversity",
+          "@id": "https://en.kg.ac.rs/#organization",
+          "name": "University of Kragujevac",
+          "url": "https://en.kg.ac.rs/",
+          "identifier": "https://ror.org/04f7vj627",
+          "sameAs": "https://ror.org/04f7vj627"
+        }
       }
     }
   ],
@@ -158,7 +170,8 @@
     "https://cyrilvoyant.github.io/",
     "https://www.researchgate.net/profile/Cyril-Voyant",
     "https://www.semanticscholar.org/author/Cyril-Voyant/2013408",
-    "https://dblp.org/pid/60/1422"
+    "https://dblp.org/pid/60/1422",
+    "https://www.webofscience.com/wos/author/record/AAH-9025-2019"
   ],
   "identifier": [
     {
