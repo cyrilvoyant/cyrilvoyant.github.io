@@ -13,7 +13,7 @@
   "url": "https://cyrilvoyant.github.io/publications.json",
   "name": "Selected publications by Cyril Voyant",
   "description": "Curated, non-exhaustive selection of publications by Cyril Voyant. Consult HAL for the complete publication record and publisher pages for article metadata.",
-  "dateModified": "2026-10-18",
+  "dateModified": "2026-12-18",
   "inLanguage": "en",
   "author": {
     "@type": "Person",
@@ -58,6 +58,87 @@
     {
       "@type": "ListItem",
       "position": 1,
+      "item": {
+        "@type": "ScholarlyArticle",
+        "@id": "https://doi.org/10.1016/j.egyai.2026.100990",
+        "url": "https://doi.org/10.1016/j.egyai.2026.100990",
+        "name": "How much model is enough for endogenous, edge-oriented PV power, solar irradiance and weather forecasting?",
+        "identifier": {
+          "@type": "PropertyValue",
+          "propertyID": "DOI",
+          "value": "10.1016/j.egyai.2026.100990"
+        },
+        "datePublished": "2026-12-09",
+        "inLanguage": "en",
+        "pageStart": "100990",
+        "author": [
+          {
+            "@type": "Person",
+            "@id": "https://orcid.org/0000-0003-0242-7377",
+            "name": "Cyril Voyant"
+          },
+          {
+            "@type": "Person",
+            "@id": "https://orcid.org/0009-0002-0292-4912",
+            "name": "Martin Leiva"
+          },
+          {
+            "@type": "Person",
+            "@id": "https://orcid.org/0000-0002-0387-1667",
+            "name": "Xavier Silvani"
+          },
+          {
+            "@type": "Person",
+            "@id": "https://orcid.org/0000-0002-6267-9632",
+            "name": "Gilles Notton"
+          },
+          {
+            "@type": "Person",
+            "@id": "https://orcid.org/0000-0002-3480-1784",
+            "name": "Luis Garcia-Gutierrez"
+          },
+          {
+            "@type": "Person",
+            "@id": "https://orcid.org/0009-0003-0247-0663",
+            "name": "Alan Julien"
+          },
+          {
+            "@type": "Person",
+            "@id": "https://orcid.org/0009-0005-6831-7607",
+            "name": "Gabriel Chesnoiu"
+          },
+          {
+            "@type": "Person",
+            "@id": "https://orcid.org/0000-0001-5087-7538",
+            "name": "Kamel Abdeladim"
+          },
+          {
+            "@type": "Person",
+            "@id": "https://orcid.org/0000-0003-3529-6801",
+            "name": "Thomas Carriere"
+          }
+        ],
+        "isPartOf": {
+          "@type": "PublicationVolume",
+          "volumeNumber": "26",
+          "isPartOf": {
+            "@type": "Periodical",
+            "name": "Energy and AI",
+            "issn": "2666-5468"
+          }
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Elsevier"
+        },
+        "license": "https://creativecommons.org/licenses/by-nc/4.0/",
+        "isAccessibleForFree": true,
+        "sameAs": "https://www.wikidata.org/wiki/Q142767439"
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
       "item": {
         "@type": "ScholarlyArticle",
         "@id": "https://doi.org/10.1016/j.renene.2025.123913",
@@ -119,7 +200,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 2,
+      "position": 3,
       "item": {
         "@type": "ScholarlyArticle",
         "@id": "https://doi.org/10.1016/j.solener.2025.113490",
@@ -175,7 +256,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 3,
+      "position": 4,
       "item": {
         "@type": "ScholarlyArticle",
         "@id": "https://doi.org/10.1016/j.seta.2025.104588",
@@ -236,7 +317,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 4,
+      "position": 5,
       "item": {
         "@type": "ScholarlyArticle",
         "@id": "https://doi.org/10.1016/j.renene.2022.04.065",
@@ -295,7 +376,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 5,
+      "position": 6,
       "item": {
         "@type": "ScholarlyArticle",
         "@id": "https://doi.org/10.1063/5.0128131",
@@ -352,7 +433,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 6,
+      "position": 7,
       "item": {
         "@type": "ScholarlyArticle",
         "@id": "https://doi.org/10.1016/j.renene.2016.12.095",
@@ -413,7 +494,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 7,
+      "position": 8,
       "item": {
         "@type": "ScholarlyArticle",
         "@id": "https://doi.org/10.1038/s41598-023-50538-x",
@@ -470,7 +551,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 8,
+      "position": 9,
       "item": {
         "@type": "ScholarlyArticle",
         "@id": "https://doi.org/10.1016/j.rpor.2013.08.004",
@@ -528,7 +609,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 9,
+      "position": 10,
       "item": {
         "@type": "ScholarlyArticle",
         "name": "A tolerance-based framework for spatiotemporal forecast validation using the γ-index",
@@ -564,7 +645,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 10,
+      "position": 11,
       "item": {
         "@type": "ScholarlyArticle",
         "name": "Short-term forecasting of energy production and consumption using extreme learning machine: A comprehensive MIMO based ELM approach",
@@ -627,7 +708,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 11,
+      "position": 12,
       "item": {
         "@type": "ScholarlyArticle",
         "name": "Symmetry-Constrained Forecasting of Periodically Correlated Energy Processes",
@@ -674,7 +755,7 @@
     },
     {
       "@type": "ListItem",
-      "position": 12,
+      "position": 13,
       "item": {
         "@type": "ScholarlyArticle",
         "name": "A Computational Framework for Optimizing Radioiodine Therapy Protocols in Metastatic Thyroid Cancer",
@@ -726,5 +807,6 @@
       "name": "Google Scholar",
       "url": "https://scholar.google.com/citations?user=aUlP6agAAAAJ&hl=en"
     }
-  ]
+  ],
+  "numberOfItems": 13
 }

@@ -195,7 +195,7 @@ Consult the citation and metadata files available in each repository for authors
 
 ## Full English explainers
 - [Direct PV power forecasting: why reduce dimensionality?](https://cyrilvoyant.github.io/methods/pv-dimensionality-reduction-en.html): Full English article, numerical teaching example, study authors, sources and limits. Associated manuscript unsubmitted.
-- [Solar forecasting: why deploy frugal models?](https://cyrilvoyant.github.io/methods/frugal-solar-forecasting-en.html): Full English article, numerical teaching example, study authors, sources and limits. Associated manuscript unsubmitted.
+- [Solar forecasting: why deploy frugal models?](https://cyrilvoyant.github.io/methods/frugal-solar-forecasting-en.html): Full English article, numerical teaching example, study authors, sources and limits.  Published in Energy and AI. https://doi.org/10.1016/j.egyai.2026.100990
 
 - [Solar forecasting, made simple: ideas and methods](https://cyrilvoyant.github.io/methods/solar-forecasting-made-simple.html): English research guide linking forecastability, BLEND, NICE, gamma-index, reproducible teaching and ongoing unsubmitted studies, with attribution and limits.
 
@@ -206,3 +206,9 @@ Consult the citation and metadata files available in each repository for authors
 - [stochastic persistence worked example](https://cyrilvoyant.github.io/teaching/stochastic-persistence-worked-example.html): Source-linked teaching calculation. Fictitious inputs for worked examples; public Palaiseau observations for the interactive comparison. No unpublished manuscript findings.
 
 - [reference model comparison](https://cyrilvoyant.github.io/teaching/reference-model-comparison.html): Source-linked teaching calculation. Fictitious inputs for worked examples; public Palaiseau observations for the interactive comparison. No unpublished manuscript findings.
+
+## New publication / Nouvelle publication
+
+- [How much model is enough for endogenous, edge-oriented PV power, solar irradiance and weather forecasting?](https://doi.org/10.1016/j.egyai.2026.100990): Energy and AI 26 (2026), 100990. [Wikidata](https://www.wikidata.org/wiki/Q142767439).
+- [Frugal forecasting at the edge: a 53-parameter model is often enough](https://www.cyrilvoyant.com/latest-publications-and-news/energy-ai-frugal-forecasting/): Frugal AI at the edge: Cyril Voyant and colleagues show that a 53-parameter linear model forecasts PV power and weather on the sensor almost as well as, or better than, a 500 times larger ELM (Energy and AI, 2026).
+- [Frugalité et edge : un modèle de 53 paramètres suffit souvent pour prévoir](https://www.cyrilvoyant.com/fr/actualites/energy-ai-frugal-forecasting/): IA frugale en edge : Cyril Voyant et ses coauteurs montrent qu'un modèle linéaire de 53 paramètres prévoit la puissance PV et la météo sur le capteur presque aussi bien, ou mieux, qu'une ELM 500 fois plus grosse (Energy and AI, 2026).

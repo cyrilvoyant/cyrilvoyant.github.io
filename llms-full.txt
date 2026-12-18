@@ -356,7 +356,7 @@ BLEND and CLIPER persistence references | 3 · Complexity only if it pays | publ
 ARTU and stochastic persistence | 3 · Complexity only if it pays | published (2018, 2022) |
 Clearsky-free forecasting with ELM | 3 · Complexity only if it pays | published (Solar Energy 2025) |
 MIMO-ELM and MIMO-MH (multi-horizon) | 4 · Every tool, at the periphery | published (Applied Energy 2026) / submission in progress |
-Frugal forecasting benchmarks | 3 · Complexity only if it pays | open code, manuscript in preparation |
+Frugal forecasting benchmarks | 3 · Complexity only if it pays | open code, published article |
 How much space is enough (satellite) | 3 · Complexity only if it pays | open code, manuscript in preparation |
 Dimensionality reduction for PV | 3 · Complexity only if it pays | open code, manuscript in preparation |
 Deseasonalization benchmark | 2 · The model at the core | open code, manuscript submitted |
@@ -481,7 +481,7 @@ Références de persistance BLEND et CLIPER | 3 · La complexité seulement si e
 ARTU et persistance stochastique | 3 · La complexité seulement si elle paie | publiés (2018, 2022) |
 Prévision sans modèle de ciel clair (ELM) | 3 · La complexité seulement si elle paie | publié (Solar Energy 2025) |
 MIMO-ELM et MIMO-MH (multi-horizon) | 4 · Tous les outils, en périphérie | publié (Applied Energy 2026) / en cours de soumission |
-Bancs d'essai frugaux | 3 · La complexité seulement si elle paie | code ouvert, manuscrit en préparation |
+Bancs d'essai frugaux | 3 · La complexité seulement si elle paie | code ouvert, article publié |
 Combien d'espace (satellite) | 3 · La complexité seulement si elle paie | code ouvert, manuscrit en préparation |
 Réduction de dimension pour le PV | 3 · La complexité seulement si elle paie | code ouvert, manuscrit en préparation |
 Désaisonnalisation | 2 · Le modèle au cœur | code ouvert, manuscrit soumis |
@@ -1066,7 +1066,7 @@ Principle 3 · Complexity only if it paysThe approachIn the story: climb only if
 In brief
 Deploying a forecast on a small device makes the model's size part of the problem: memory, latency and energy count as well as the error.
 Models of increasing capacity (number of stored parameters) are compared with persistence (the forecast that repeats the last observed value) on the same data, and extra capacity is kept only when its gain is worth its cost.
-C. Voyant, M. Leiva, X. Silvani, G. Notton, L. Garcia-Gutierrez, A. Julien, G. Chesnoiu, K. Abdeladim and T. Carriere, manuscript in preparation; benchmark code PV_ELM_pred, doi:10.5281/zenodo.21487267.
+Cyril Voyant, Martin Leiva, Xavier Silvani, Gilles Notton, Luis Garcia-Gutierrez, Alan Julien, Gabriel Chesnoiu, Kamel Abdeladim, Thomas Carriere. How much model is enough for endogenous, edge-oriented PV power, solar irradiance and weather forecasting? Energy and AI 26 (2026), 100990. https://doi.org/10.1016/j.egyai.2026.100990 Benchmark code PV_ELM_pred, https://doi.org/10.5281/zenodo.21487267.
 Solar forecasting: why deploy frugal models?
 The best model is not determined by forecast error alone. It must also fit the available device, respond on time and remain maintainable.
 Why consider deployment from the start?
@@ -1107,14 +1107,14 @@ Fewer parameters do not prove lower energy use or carbon emissions. A model-size
 Where does the approach stop?
 Forecasting a channel from its own history explores local short-term prediction. It does not automatically replace numerical weather prediction for day-ahead forecasting or physical models when these add useful information. Wind, load and other renewable-energy applications require their own validation.
 Reducing input dimensionality and reducing model capacity are separate levers. Combining them requires evaluating the entire pipeline and the final forecast.
-Open code and research in progress
-The associated manuscript, How Much Model Is Enough for Endogenous, Edge-Oriented Solar and Weather Forecasting?, is in preparation. This page does not publish its numerical findings or rankings.
+Published article and open code
+Cyril Voyant, Martin Leiva, Xavier Silvani, Gilles Notton, Luis Garcia-Gutierrez, Alan Julien, Gabriel Chesnoiu, Kamel Abdeladim, Thomas Carriere. How much model is enough for endogenous, edge-oriented PV power, solar irradiance and weather forecasting? Energy and AI 26 (2026), 100990. https://doi.org/10.1016/j.egyai.2026.100990
 The public Python repository is the current entry point for the models, protocol and data-access conditions. The Palaiseau example is supplied; other datasets can have separate access requirements.
 Explore the Python benchmarkTechnical ELM guideWhy reduce the inputs?
 See also: the solar forecasting course · persistence, AR and ELM on public data · persistence references, BLEND and CLIPER.
 Need this method on your own data? Collaborate: a joint answer to a call for projects, a research contract with Mines Paris – PSL, or academic work with a clear valorization objective.
 Links
-Article | C. Voyant, M. Leiva, X. Silvani, G. Notton, L. Garcia-Gutierrez, A. Julien, G. Chesnoiu, K. Abdeladim, T. Carriere, How Much Model Is Enough for Endogenous, Edge-Oriented Solar and Weather Forecasting?, manuscript in preparation |
+Article | Cyril Voyant, Martin Leiva, Xavier Silvani, Gilles Notton, Luis Garcia-Gutierrez, Alan Julien, Gabriel Chesnoiu, Kamel Abdeladim, Thomas Carriere. How much model is enough for endogenous, edge-oriented PV power, solar irradiance and weather forecasting? Energy and AI 26 (2026), 100990. https://doi.org/10.1016/j.egyai.2026.100990 |
 Code | github.com/cyrilvoyant/PV_ELM_pred |
 Archive (all versions) | doi:10.5281/zenodo.21487267 (Zenodo) |
 Software Heritage | permanent archive of the repository |
@@ -1124,8 +1124,8 @@ Author | Cyril Voyant (Mines Paris – PSL, O.I.E.) · ORCID · www.cyrilvoyant.
 Related guides
 How much model is enough? ELM benchmark · Direct PV forecasting: why reduce dimensionality · How much space is enough for satellite forecasting · Forecasting every source of an island grid at once
 Authors and scientific foundations
-Manuscript authors, in source order: Cyril Voyant, Martin Leiva, Xavier Silvani, Gilles Notton, Luis Garcia-Gutierrez, Alan Julien, Gabriel Chesnoiu, Kamel Abdeladim, Thomas Carriere. Manuscript in preparation. Cyril Voyant authored this explanatory page.
-Authors of the software version cited by the technical guide: M. Leiva, X. Silvani, G. Notton, C. Voyant and A. Julien. This differs from the manuscript team.
+Article authors, in publication order: Cyril Voyant, Martin Leiva, Xavier Silvani, Gilles Notton, Luis Garcia-Gutierrez, Alan Julien, Gabriel Chesnoiu, Kamel Abdeladim, Thomas Carriere.
+Authors of the software version cited by the technical guide: M. Leiva, X. Silvani, G. Notton, C. Voyant and A. Julien. The published article has a separate author list.
 ELM predates these studies: Guang-Bin Huang, Qin-Yu Zhu and Chee-Kheong Siew, Extreme learning machine: Theory and applications (2006). Our work evaluates and applies this established method; it does not claim its invention.
 
 ---
@@ -2173,17 +2173,17 @@ Title: PV_ELM_pred: benchmarking persistence, autoregression and ELM for PV fore
 Language: en
 Description: Open Python benchmark of persistence, linear AR and 14 Extreme Learning Machine variants for frugal PV, irradiance and weather forecasting at the edge.
 
-Solar forecasting explained · Open benchmark code, manuscript in preparation
+Solar forecasting explained · Open benchmark code and published study
 PV_ELM_pred: benchmarking persistence, autoregression and ELM for PV forecasting
 Principle 4 · Every tool, at the peripheryThe approachIn the story: when no equation links the data, learn it frugally, every model's parameters are counted next to its error.
 In brief
 PV_ELM_pred puts persistence (repeat the last measure), BLEND (a weighted average of persistence and cyclic persistence), a linear autoregression (each value predicted from the previous ones) and 14 variants of the ELM (extreme learning machine: a neural network with one hidden layer whose random weights stay fixed, only the output weights being fitted) through the same chronological splits, inputs and metrics.
 A capacity sweep from 5 to 1,000 hidden neurons plots the error relative to simple persistence (NICE^Σ: a ratio without unit, 0 for a perfect forecast and 1 for persistence) against the number of stored parameters, to measure how much model a forecast really needs.
-M. Leiva, X. Silvani, G. Notton, C. Voyant and A. Julien, software v1.0.0, doi:10.5281/zenodo.21487267; the associated manuscript is in preparation and no result of it is reported here.
+M. Leiva, X. Silvani, G. Notton, C. Voyant and A. Julien, software v1.0.0, doi:10.5281/zenodo.21487267. The published article reports the benchmark.
 Understand first: ELM in the glossary, which baseline a solar model must beat, how to evaluate a forecast against persistence and why extreme learning machines.
 How much model is enough for solar forecasting? The PV_ELM_pred benchmark
 What does the software contribute?
-PV_ELM_pred provides a common protocol to compare persistence, BLEND, autoregression and ELM variants. It is software; the associated frugality manuscript is in preparation. A larger parameter count alone is not an energy measurement.
+PV_ELM_pred provides a common protocol to compare persistence, BLEND, autoregression and ELM variants. A larger parameter count alone is not an energy measurement.
 Figure of the PV_ELM_pred repository (figures/Palaiseau, labels in French): measured AC power (alternating-current power delivered by the inverter) on a variable day at Palaiseau and the ELM forecast one hour ahead. The forecast follows the ramps one step late; it does not anticipate them.
 Cyril Voyant · Updated 2026-10-20
 PV_ELM_pred (M. Leiva, X. Silvani, G. Notton, C. Voyant, A. Julien, 2026, doi:10.5281/zenodo.21487267) benchmarks persistence, BLEND, linear autoregression and 14 Extreme Learning Machine variants on the same splits and metrics, so that every gain in skill can be weighed against the extra model it costs.
@@ -2228,7 +2228,7 @@ TimeGPT, used without training on the site (zero-shot), as an optional foundatio
 Capacity sweep
 A dedicated run varies the hidden-layer size from 5 to 1000 neurons over several random seeds. It plots the error relative to simple persistence, NICE^Σ, against the logarithm of the stored parameter count, with AR-OLS and persistence as references. This is how the benchmark makes "how much model is enough" measurable rather than assumed.
 Where each model of the sweep sits on the parameter axis
-Move the slider through the eight hidden-layer sizes of the sweep. The count is \(N_\theta=54L\) for a 30-min series (48 lags and 4 time features); AR-OLS stores 53 coefficients (intercept, 48 lags, 4 time features). This is the horizontal axis of the capacity figure; its vertical axis, the error, is produced by the run and is not reported here while the manuscript is in preparation.
+The simulator shows stored parameter counts. Forecast errors come from the benchmark run.
 Hidden neurons \(L\)500
 AR-OLS
 ELM
@@ -2279,7 +2279,7 @@ used as delivered, without training on the site.
 Smoke test
 a short run on 1,000 points that checks the install, not the results.
 Status and scope
-The associated manuscript on frugal, edge-oriented forecasting is in preparation. This page describes the public software only and reports no results from it. Rankings depend on the site, the horizon and the protocol. An endogenous short-term benchmark says nothing about weather-driven day-ahead forecasting without a separate test.
+The full benchmark is published in Energy and AI. Rankings depend on the site, horizon and protocol. An endogenous short-term benchmark does not establish performance for weather-driven day-ahead forecasts.
 Cite and reuse
 M. Leiva, X. Silvani, G. Notton, C. Voyant, A. Julien, ELM benchmark for PV prediction, software v1.0.0, 2026. doi:10.5281/zenodo.21487267 · GitHub repository · MIT licence, archived in Software Heritage.
 Related: Make_Stationary deseasonalization benchmark · NICE metrics.
@@ -2289,7 +2289,7 @@ Seven signals, one ELM: results and limits of the separate MIMO study
 See also: persistence, AR and ELM in a worked course example · interactive comparison on public data · the course, slide by slide.
 Need this method on your own data? Collaborate: a joint answer to a call for projects, a research contract with Mines Paris – PSL, or academic work with a clear valorization objective.
 Links
-Article | Associated manuscript on frugal, edge-oriented forecasting: in preparation |
+Article | Cyril Voyant, Martin Leiva, Xavier Silvani, Gilles Notton, Luis Garcia-Gutierrez, Alan Julien, Gabriel Chesnoiu, Kamel Abdeladim, Thomas Carriere. How much model is enough for endogenous, edge-oriented PV power, solar irradiance and weather forecasting? Energy and AI 26 (2026), 100990. https://doi.org/10.1016/j.egyai.2026.100990 |
 Code | github.com/cyrilvoyant/PV_ELM_pred |
 Archive (all versions) | doi:10.5281/zenodo.21487267 (Zenodo) |
 Software Heritage | permanent archive of the repository |
@@ -2515,7 +2515,7 @@ Published contribution: my forecast-validation γ-index combines spatial, tempor
 Study and limitations · Guide and code · Published paper
 Keep useful information, then size the model
 Input reduction and model-capacity reduction are different levers. Count the cost of the whole pipeline, including the transformation.
-Ongoing research, manuscripts in preparation: dimensionality reduction (Hassen Bouzgou and colleagues) and frugal forecasting (Cyril Voyant and colleagues). Both explainers credit the complete teams. They describe methods and public software rather than presenting the manuscripts as peer-reviewed publications.
+The frugal forecasting benchmark is published in Energy and AI. The dimensionality reduction study led by Hassen Bouzgou is in preparation.
 Direct PV forecasting and dimensionality reduction · Deploying frugal models
 Learn through a reproducible course calculation
 The UE14 course uses Ajaccio observations to explain clear sky, persistence, autoregression and ELMs. Its numbers are reproducible teaching calculations, distinct from journal results and from the simulated data in the explainers above.
@@ -3293,7 +3293,7 @@ This demonstration deliberately uses only six raw-power lags. Unlike the author�
 An independent audit found no target-time shift or RMSE arithmetic error. The protocol is too simple to showcase the full methods; the numbers are kept rather than replaced by models chosen after seeing their test errors.
 At one hour, the displayed ELM-30 RMSE is 1.568 kW versus 1.895 kW for raw persistence (17.3% reduction). At three hours it is 2.698 kW, including avoidable nocturnal errors. These are whole-test errors, not errors for the plotted week. Further comparison should reproduce the reference preprocessing and report daytime/all-hours metrics separately.
 Reference AR implementation · Reference cyclic features and night mask
-New teaching calculation on an already-public dataset. These results are not the results of an unpublished manuscript, nor a reproduction of the full repository benchmark.
+This teaching example uses public data and six lags. The full benchmark is published in Energy and AI.
 Does a larger model earn its extra complexity? Compare ordinary persistence, a six-lag linear model and two small Extreme Learning Machines on the same Palaiseau AC-power series.
 Start with the evidence
 Default horizon: one hour. RMSE below uses the entire held-out test period, day and night, with the same targets for every model. The chart shows only a selected week. Lower RMSE is better; model size is not an energy-consumption measurement.
@@ -3828,3 +3828,11 @@ Authors | Haytham El-Houari (Université Sidi Mohamed Ben Abdellah, Fès) and Cy
 Web app | Tunnel Load Simulator (free hosting: may take a minute to wake up) |
 The approach | Understand before you compute |
 Author | Cyril Voyant (Mines Paris – PSL, O.I.E.) · ORCID · www.cyrilvoyant.com |
+
+## Published study / Étude publiée
+
+Cyril Voyant, Martin Leiva, Xavier Silvani, Gilles Notton, Luis Garcia-Gutierrez, Alan Julien, Gabriel Chesnoiu, Kamel Abdeladim, Thomas Carriere. How much model is enough for endogenous, edge-oriented PV power, solar irradiance and weather forecasting? Energy and AI 26 (2026), 100990. https://doi.org/10.1016/j.egyai.2026.100990
+Frugal forecasting at the edge: a 53-parameter model is often enough
+https://www.cyrilvoyant.com/latest-publications-and-news/energy-ai-frugal-forecasting/
+Frugalité et edge : un modèle de 53 paramètres suffit souvent pour prévoir
+https://www.cyrilvoyant.com/fr/actualites/energy-ai-frugal-forecasting/
