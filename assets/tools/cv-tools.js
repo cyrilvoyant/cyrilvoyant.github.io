@@ -147,10 +147,10 @@
     var sy = niceStep(y1 - y0), sx = niceStep(x1 - x0), v;
     for (v = Math.ceil(y0 / sy) * sy; v <= y1 + 1e-9; v += sy) {
       g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" class="grid"/>';
-      g += '<text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + (+v.toPrecision(6)) + "</text>";
+      g += '<text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + dc(+v.toPrecision(6)) + "</text>";
     }
     for (v = Math.ceil(x0 / sx) * sx; v <= x1 + 1e-9; v += sx) {
-      g += '<text x="' + X(v) + '" y="' + (H - B + 17) + '" text-anchor="middle">' + (+v.toPrecision(6)) + "</text>";
+      g += '<text x="' + X(v) + '" y="' + (H - B + 17) + '" text-anchor="middle">' + dc(+v.toPrecision(6)) + "</text>";
     }
     g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="#9fb0c0"/>';
     g += '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 6) + '" text-anchor="middle" class="ax">' + opt.xlabel + "</text>";
@@ -168,25 +168,29 @@
       return '<span><i aria-hidden="true" style="' + swatch + '"></i>' + s.label + "</span>"; }).join("") + "</p>";
     return leg + g;
   }
-  var TESTS = '<p class="cvt-note">Checked against the reference code: <a href="/tools/js-tests.html">test page</a>. Everything runs in your browser; nothing is sent.</p>';
+  var FR = document.documentElement.lang === "fr";                         // the page is in English or in French
+  function dc(s) { return FR ? String(s).replace(".", ",") : String(s); }   // decimal comma in French
+  var TESTS = FR ? '<p class="cvt-note">Calcul vérifié face au code de référence : <a href="/tools/js-tests-fr.html">page de vérification</a>. Tout se passe dans votre navigateur ; rien n’est envoyé.</p>'
+    : '<p class="cvt-note">Checked against the reference code: <a href="/tools/js-tests.html">test page</a>. Everything runs in your browser; nothing is sent.</p>';
 
   // ---------------------------------------------------------------- widget: LQ / LQL dose slider
   function mountLQL(box) {
-    box.innerHTML = '<div class="cvt-grid">' + slider("Dose per fraction d", "lq-d", 0.5, 25, 0.1, 15, "Gy") + slider("Number of fractions n", "lq-n", 1, 40, 1, 1) +
-      '</div><div class="cvt-grid">' + num("α/β (Gy)", "lq-ab", 3.9) + num("Transition dose d<sub>T</sub> (Gy)", "lq-dt", 7.8) + num("γ/α (dimensionless tail slope)", "lq-g", 5) +
-      '</div><p class="cvt-hint">Defaults: rectum in LQL-Equiv (α/β = 3.9 Gy, d<sub>T</sub> = 7.8 Gy, γ/α = 5). BED before proliferation, one fraction a day.</p>' +
+    function tr(f, e) { return FR ? f : e; }
+    box.innerHTML = '<div class="cvt-grid">' + slider(tr("Dose par fraction d", "Dose per fraction d"), "lq-d", 0.5, 25, 0.1, 15, "Gy") + slider(tr("Nombre de fractions n", "Number of fractions n"), "lq-n", 1, 40, 1, 1) +
+      '</div><div class="cvt-grid">' + num("α/β (Gy)", "lq-ab", 3.9) + num(tr("Dose de transition d<sub>T</sub> (Gy)", "Transition dose d<sub>T</sub> (Gy)"), "lq-dt", 7.8) + num(tr("γ/α (pente, sans unité)", "γ/α (dimensionless tail slope)"), "lq-g", 5) +
+      '</div><p class="cvt-hint">' + tr("Valeurs de départ : rectum dans LQL-Equiv (α/β = 3,9 Gy, d<sub>T</sub> = 7,8 Gy, γ/α = 5). BED avant prolifération, une fraction par jour.", "Defaults: rectum in LQL-Equiv (α/β = 3.9 Gy, d<sub>T</sub> = 7.8 Gy, γ/α = 5). BED before proliferation, one fraction a day.") + '</p>' +
       '<div class="cvt-out" aria-live="polite"></div><div class="cvt-plot"></div>' + TESTS;
     function upd() {
       var d = +box.querySelector("#lq-d").value, n = +box.querySelector("#lq-n").value, ab = +box.querySelector("#lq-ab").value,
           dt = +box.querySelector("#lq-dt").value, g = +box.querySelector("#lq-g").value;
-      box.querySelector("#lq-d-o").textContent = d.toFixed(1); box.querySelector("#lq-n-o").textContent = n;
+      box.querySelector("#lq-d-o").textContent = dc(d.toFixed(1)); box.querySelector("#lq-n-o").textContent = n;
       var lq = CVT.bedLQ(n, d, ab), lql = CVT.bedLQL(n, d, ab, dt, g);
-      box.querySelector(".cvt-out").innerHTML = "<p><strong>" + n + " × " + d.toFixed(1) + " Gy</strong>: BED<sub>LQ</sub> = <strong>" + fmt(lq, 1) +
-        " Gy</strong>, BED<sub>LQL</sub> = <strong>" + fmt(lql, 1) + " Gy</strong>" + (d > dt ? " (LQ overestimates by " + fmt(100 * (lq / lql - 1), 0) + " %)" : " (identical below d<sub>T</sub>)") + ".</p>";
+      box.querySelector(".cvt-out").innerHTML = "<p><strong>" + n + " × " + dc(d.toFixed(1)) + tr(" Gy</strong> : BED<sub>LQ</sub> = <strong>", " Gy</strong>: BED<sub>LQ</sub> = <strong>") + dc(fmt(lq, 1)) +
+        " Gy</strong>, BED<sub>LQL</sub> = <strong>" + dc(fmt(lql, 1)) + " Gy</strong>" + (d > dt ? tr(" (LQ donne une valeur plus haute de ", " (LQ overestimates by ") + fmt(100 * (lq / lql - 1), 0) + tr(" %)", "%)") : tr(" (identiques sous d<sub>T</sub>)", " (identical below d<sub>T</sub>)")) + ".</p>";
       var a = [], b = [];
       for (var x = 0.5; x <= 25.001; x += 0.25) { a.push([x, CVT.bedLQ(n, x, ab)]); b.push([x, CVT.bedLQL(n, x, ab, dt, g)]); }
       box.querySelector(".cvt-plot").innerHTML = lineChart([{ pts: a, color: "#b4513a", label: "LQ" }, { pts: b, color: "#07569a", label: "LQL" },
-        { pts: [[d, lql]], color: "#07569a", marker: true }], { xlabel: "dose per fraction (Gy)", ylabel: "BED (Gy)", xmin: 0, xmax: 25, aria: "BED against dose per fraction, LQ and LQL" });
+        { pts: [[d, lql]], color: "#07569a", marker: true }], { xlabel: tr("dose par fraction (Gy)", "dose per fraction (Gy)"), ylabel: "BED (Gy)", xmin: 0, xmax: 25, aria: tr("BED selon la dose par fraction, modèles LQ et LQL", "BED against dose per fraction, LQ and LQL") });
     }
     box.addEventListener("input", upd); upd();
   }
@@ -203,18 +207,18 @@
       '</div><div class="cvt-out" aria-live="polite"></div><div class="cvt-plot"></div>' +
       '<p class="cvt-hint">' + tr("Paramètres des démonstrateurs publics RAIR-Sim (Fusella Giuntini et al.). Sorties du modèle pour deux archétypes, et non prédictions pour un patient.",
         "Parameters of the public RAIR-Sim demonstrators (Fusella Giuntini et al.). Model outputs for two archetypes, not predictions for a patient.") + '</p>' +
-      (fr ? '<p class="cvt-note">Comparé au code de référence : <a href="/tools/js-tests.html">cas de vérification</a>. Le calcul se fait dans votre navigateur ; aucune donnée n’est envoyée.</p>' : TESTS);
+      (fr ? '<p class="cvt-note">Comparé au code de référence : <a href="/tools/js-tests.html">cas de vérification</a>. Le calcul se fait dans votre navigateur ; aucune donnée n’est envoyée.</p>' : TESTS);
     function upd() {
       var Td = +box.querySelector("#th-p").value, n = +box.querySelector("#th-n").value, l = +box.querySelector("#th-l").value, A = +box.querySelector("#th-a").value;
       box.querySelector("#th-n-o").textContent = n; box.querySelector("#th-l-o").textContent = l; box.querySelector("#th-a-o").textContent = local(A, 1);
       var pts = CVT.thyroidTg({ Td: Td, sessions: n, lag: l, activity: A, h: 0.01 }), last = pts[pts.length - 1][1];
       var peak = Math.max.apply(null, pts.map(function (p) { return p[1]; }));
-      box.querySelector(".cvt-out").innerHTML = "<p>" + tr("Thyroglobuline après 80 mois : ", "Thyroglobulin after 80 months: ") + "<strong>" + local(last, 1) + " ng/mL</strong> " +
+      box.querySelector(".cvt-out").innerHTML = "<p>" + tr("Thyroglobuline après 80 mois : ", "Thyroglobulin after 80 months: ") + "<strong>" + local(last, 1) + " ng/mL</strong> " +
         tr("(départ à 100 ng/mL, comme dans les simulations de l’article). ", "(start 100 ng/mL, as in the article's simulations). ") +
-        (Td < 30 ? tr("Profil réfractaire de l’article (27,5 % des 40 patients classés : 11 réfractaires, 29 répondeurs ; cohorte de 50) : la thyroglobuline diminue d’abord, puis remonte si le protocole n’est pas intensifié.",
-                      "Refractory profile of the article (27.5 % of the 40 classified patients: 11 refractory, 29 responders; cohort of 50): thyroglobulin first decreases, then rises again unless the protocol is intensified.")
-                 : tr("Profil répondeur de l’article (72,5 % des 40 patients classés : 29 répondeurs et 11 réfractaires ; cohorte de 50) : la thyroglobuline diminue progressivement ; l’objectif est l’activité efficace minimale.",
-                      "Responding profile of the article (72.5 % of the 40 classified patients: 29 responders, 11 refractory; cohort of 50): thyroglobulin decreases progressively; the aim is the minimal effective activity.")) + "</p>";
+        (Td < 30 ? tr("Profil réfractaire de l’article (27,5 % des 40 patients classés : 11 réfractaires, 29 répondeurs ; cohorte de 50) : la thyroglobuline diminue d’abord, puis remonte si le protocole n’est pas intensifié.",
+                      "Refractory profile of the article (27.5% of the 40 classified patients: 11 refractory, 29 responders; cohort of 50): thyroglobulin first decreases, then rises again unless the protocol is intensified.")
+                 : tr("Profil répondeur de l’article (72,5 % des 40 patients classés : 29 répondeurs et 11 réfractaires ; cohorte de 50) : la thyroglobuline diminue progressivement ; l’objectif est l’activité efficace minimale.",
+                      "Responding profile of the article (72.5% of the 40 classified patients: 29 responders, 11 refractory; cohort of 50): thyroglobulin decreases progressively; the aim is the minimal effective activity.")) + "</p>";
       var thin = pts.filter(function (p, i) { return i % 20 === 0; });
       box.querySelector(".cvt-plot").innerHTML = lineChart([{ pts: thin, color: "#b4513a", label: "Tg (ng/mL)" }],
         { xlabel: tr("mois", "months"), ylabel: tr("thyroglobuline (ng/mL)", "thyroglobulin (ng/mL)"), xmin: 0, xmax: 80, ymin: 0, ymax: Math.max(110, peak * 1.05), aria: tr("Thyroglobuline sur 80 mois", "Thyroglobulin over 80 months") });
@@ -243,14 +247,14 @@
     var local = function (v, digits) { var s = fmt(v, digits); return fr ? s.replace(".", ",") : s; };
     var nv = function (v) { return isFinite(v) && v > 1.0005 ? "&gt; 1" : local(v); };
     var tests = fr
-      ? '<p class="cvt-note">Comparé au code de référence : <a href="/tools/js-tests.html">cas de vérification</a>. Le calcul se fait dans votre navigateur ; aucune donnée n’est envoyée.</p>'
+      ? '<p class="cvt-note">Comparé au code de référence : <a href="/tools/js-tests.html">cas de vérification</a>. Le calcul se fait dans votre navigateur ; aucune donnée n’est envoyée.</p>'
       : TESTS;
     box.innerHTML = dataBox("ni-d", ["x", "f"], fr
-      ? "Deux colonnes : observation y(t), prévision émise n pas plus tôt pour cette date cible. Démonstration chargée (n = 1) ; vous pouvez coller vos données."
+      ? "Deux colonnes : observation y(t), prévision émise n pas plus tôt pour cette date cible. Démonstration chargée (n = 1) ; vous pouvez coller vos données."
       : "Two columns: observation y(t), forecast of y(t) issued n steps earlier (one row per time step). Demo data loaded (n = 1); paste your own.") +
       '<div class="cvt-grid">' + num(fr ? "Horizon de prévision n (pas)" : "Forecast horizon n (steps)", "ni-n", 1, 1) + "</div>" +
       (fr
-        ? '<p class="cvt-hint">La référence est la persistance simple : l’observation n pas plus tôt, ŷ(t) = y(t − nΔt). Modèle et référence sont évalués aux mêmes dates cibles.</p>'
+        ? '<p class="cvt-hint">La référence est la persistance simple : l’observation n pas plus tôt, ŷ(t) = y(t − nΔt). Modèle et référence sont évalués aux mêmes dates cibles.</p>'
         : '<p class="cvt-hint">The reference is always simple persistence: the observation n steps earlier, ŷ(t) = y(t − nΔt) (Eqs. 2 and 11 of the article).</p>') +
       '<div class="cvt-out" aria-live="polite"></div>' + tests;
     var ta = box.querySelector("#ni-d"), demoText = ta.value, demoLag = 1;
@@ -272,12 +276,12 @@
         (fr
           ? "<p>NICE<sup>Σ</sup> = <strong>" + nv(m.NICE_Sigma) + "</strong> sur " + m.n + " observations (poids égaux). " +
             (!isFinite(m.NICE_Sigma)
-              ? "Rapport indéfini : vérifiez que l’erreur de persistance n’est pas nulle et que les séries ont les mêmes dates cibles."
+              ? "Rapport indéfini : vérifiez que l’erreur de persistance n’est pas nulle et que les séries ont les mêmes dates cibles."
               : m.NICE_Sigma <= 1
-                ? "Échelle utile : 0 = prévision parfaite, 1 = persistance simple. Ici, le modèle conserve " + local(100 * m.NICE_Sigma, 0) + " % de l’erreur de persistance."
-                : "Hors de l’échelle utile 0–1 : ce modèle fait plus d’erreur que la persistance simple.") + "</p>"
+                ? "Échelle utile : 0 = prévision parfaite, 1 = persistance simple. Ici, l’erreur du modèle vaut " + nv(m.NICE_Sigma) + " fois celle de la persistance."
+                : "Hors de l’échelle utile 0–1 : ce modèle fait plus d’erreur que la persistance simple.") + "</p>"
           : "<p>NICE<sup>Σ</sup> = <strong>" + nv(m.NICE_Sigma) + "</strong> on " + m.n + " samples (equal weights). " +
-            (!isFinite(m.NICE_Sigma) ? "Undefined ratio: check that the reference error is nonzero and that valid data share the same target dates." : m.NICE_Sigma <= 1 ? "Reference points: 0 = perfect forecast, 1 = simple persistence; ratios can exceed 1. Here the model keeps " + local(100 * m.NICE_Sigma, 0) + " % of the error of persistence."
+            (!isFinite(m.NICE_Sigma) ? "Undefined ratio: check that the reference error is nonzero and that valid data share the same target dates." : m.NICE_Sigma <= 1 ? "Reference points: 0 = perfect forecast, 1 = simple persistence; ratios can exceed 1. Here the error of the model is " + nv(m.NICE_Sigma) + " times that of persistence."
               : "Above 1, the forecast is worse than simple persistence: as the article notes, such a model is of questionable use. Check that the forecast column is aligned with the horizon n.") + "</p>");
     }
     box.addEventListener("input", upd); upd();
@@ -306,10 +310,10 @@
     function tr(f, e) { return fr ? f : e; }
     function local(v, digits) { var s = fmt(v, digits); return fr ? s.replace(".", ",") : s; }
     var tests = fr
-      ? '<p class="cvt-note">Comparé au code de référence : <a href="/tools/js-tests.html">cas de vérification</a>. Calcul local dans le navigateur.</p>'
+      ? '<p class="cvt-note">Comparé au code de référence : <a href="/tools/js-tests.html">cas de vérification</a>. Calcul local dans le navigateur.</p>'
       : TESTS;
-    box.innerHTML = '<details class="cvt-datadet"><summary>' + tr("Données : démo, PV réel ou les vôtres", "Data: demo, real PV or your own") + '</summary>' +
-      dataBox("bl-d", ["x"], tr("Une colonne : signal régulièrement échantillonné (une ligne par pas de temps). Exemple horaire chargé ; vous pouvez coller vos données.", "One column: the signal, regularly sampled (one row per time step). Demo data loaded (hourly); paste your own.")) + "</details>" +
+    box.innerHTML = '<details class="cvt-datadet"><summary>' + tr("Données : démo, PV réel ou les vôtres", "Data: demo, real PV or your own") + '</summary>' +
+      dataBox("bl-d", ["x"], tr("Une colonne : signal régulièrement échantillonné (une ligne par pas de temps). Exemple horaire chargé ; vous pouvez coller vos données.", "One column: the signal, regularly sampled (one row per time step). Demo data loaded (hourly); paste your own.")) + "</details>" +
       '<div class="cvt-sticky"><div class="cvt-grid">' + num(tr("Période T (pas)", "Period T (steps)"), "bl-T", 24, 1) +
       slider(tr("Horizon h (pas)", "Horizon h (steps)"), "bl-h", 1, 24, 1, 1, "") +
       slider(tr("Fenêtre affichée (période)", "Window shown (period)"), "bl-w", 1, 30, 1, 1, "") +
@@ -322,21 +326,21 @@
          "The manual forecast uses your λ throughout the window. BLEND keeps its own fitted weight for each position in the cycle.") +
       '</p><div class="cvt-plot bl-p1"></div></div>' +
       '<div class="cvt-cell"><h3>' + tr("2. Réglez λ vous-même", "2. Set λ yourself") + '</h3><p class="cvt-hint">' +
-      tr("Pour chaque cible, on mélange la mesure prise une période avant cette cible et la dernière mesure connue au départ. λ est le poids de cette dernière mesure. L’erreur quadratique moyenne est une parabole en λ ; la RMSE affichée a le même minimum. λ = 0 donne la persistance cyclique, λ = 1 la persistance, et BLEND prend le minimum des moindres carrés dans [0, 1].",
+      tr("Pour chaque cible, on mélange la mesure prise une période avant cette cible et la dernière mesure connue au départ. λ est le poids de cette dernière mesure. L’erreur quadratique moyenne est une parabole en λ ; la RMSE affichée a le même minimum. λ = 0 donne la persistance cyclique, λ = 1 la persistance, et BLEND prend le minimum des moindres carrés dans [0, 1].",
          "For each target, blend the observation one period before the target with the latest observation available at the start. λ is the weight of that latest observation. Its mean squared error is a parabola in λ; the RMSE shown is its square root and has the same minimum. λ = 0 is cyclic persistence, λ = 1 is persistence, and BLEND takes the least-squares minimum within [0, 1].") + '</p>' +
       '<div class="cvt-out bl-o2" aria-live="polite"></div><div class="cvt-plot bl-p2"></div></div>' +
       '<div class="cvt-cell"><h3>' + tr("Le poids de BLEND selon le départ", "BLEND weight by forecast start") + '</h3><p class="cvt-hint">' +
-      tr("Le départ est l’instant de la dernière mesure connue. La position 1 est le premier pas du cycle. Dans les données de Palaiseau, c’est minuit UTC : la position 5 correspond à 02 h 00. La cible est h pas après le départ.",
+      tr("Le départ est l’instant de la dernière mesure connue. La position 1 est le premier pas du cycle. Dans les données de Palaiseau, c’est minuit UTC : la position 5 correspond à 02 h 00. La cible est h pas après le départ.",
          "A forecast starts at the latest known observation. Position 1 is the first step in the cycle. In the Palaiseau data that is midnight UTC, so position 5 is 02:00 UTC. The target is h steps after the start.") +
       '</p><div class="cvt-plot bl-p3"></div></div>' +
       '<div class="cvt-cell"><h3>' + tr("3. Ce que le mélange apporte, horizon par horizon", "3. What blending adds, horizon by horizon") + '</h3><div class="cvt-plot bl-p4"></div><div class="cvt-out bl-o4"></div></div></div>' +
-      '<p class="cvt-hint">' + tr("Poids ajustés sur toute la série : diagnostic sur les données d’ajustement, comme dans le code de référence par défaut. Pour évaluer une prévision, ajustez sur une période d’entraînement et testez sur une autre période.",
+      '<p class="cvt-hint">' + tr("Poids ajustés sur toute la série : diagnostic sur les données d’ajustement, comme dans le code de référence par défaut. Pour évaluer une prévision, ajustez sur une période d’entraînement et testez sur une autre période.",
         "Weights fitted on the whole series (an in-sample diagnostic, as the default of the reference code); to evaluate, fit on a training period and test on the rest.") + '</p>' + tests;
     var lastKey = "", real = null;
     function errs(x, T, h) {                // RMSE of persistence, cyclic persistence and BLEND on the same targets
-      var b = CVT.blendLS(x, T, h), sp = 0, sc = 0, k = 0;
-      for (var t = T + 1; t <= x.length - h; t++, k++) { sp += Math.pow(x[t + h - 1] - x[t - 1], 2); sc += Math.pow(x[t + h - 1] - x[t + h - T - 1], 2); }
-      return { b: b, p: Math.sqrt(sp / k), c: Math.sqrt(sc / k) };
+      var b = CVT.blendLS(x, T, h), sp = 0, sc = 0, so = 0, k = 0;
+      for (var t = T + 1; t <= x.length - h; t++, k++) { sp += Math.pow(x[t + h - 1] - x[t - 1], 2); sc += Math.pow(x[t + h - 1] - x[t + h - T - 1], 2); so += x[t + h - 1]; }
+      return { b: b, p: Math.sqrt(sp / k), c: Math.sqrt(sc / k), m: so / k };   // m: mean of the targets, nRMSE = RMSE / m
     }
     function nightStart(x, T) {             // middle of the longest low stretch of the mean profile, so that the window shows whole days
       var prof = new Array(T).fill(0), cnt = new Array(T).fill(0), i, q;
@@ -354,13 +358,13 @@
       var x = parseCols(box.querySelector("#bl-d").value).map(function (r) { return r[0]; }), T = Math.round(+box.querySelector("#bl-T").value), hEl = box.querySelector("#bl-h");
       hEl.max = Math.max(1, T); var h = +hEl.value; box.querySelector("#bl-h-o").textContent = h;
       if (!(T >= 2) || x.length < 3 * T || h > T) { box.querySelector(".cvt-out").innerHTML = "<p>" + tr("Il faut au moins trois périodes de données et h ≤ T.", "Need at least three periods of data and h ≤ T.") + "</p>"; return; }
-      var e = errs(x, T, h), best = Math.min(e.p, e.c), gain = best > 0 ? 100 * (1 - e.b.rmse / best) : NaN;
-      box.querySelector(".cvt-out").innerHTML = "<p>" + tr("RMSE sur les mêmes cibles", "RMSE on the same targets") + " : BLEND <strong>" + local(e.b.rmse, 1) + "</strong> · " + tr("persistance", "persistence") + " " + local(e.p, 1) +
+      var e = errs(x, T, h), best = Math.min(e.p, e.c), gain = best > 0 && e.m > 0 ? (best - e.b.rmse) / e.m : NaN;
+      box.querySelector(".cvt-out").innerHTML = "<p>" + tr("RMSE sur les mêmes cibles", "RMSE on the same targets") + tr(" : ", ": ") + "BLEND <strong>" + local(e.b.rmse, 1) + "</strong> · " + tr("persistance", "persistence") + " " + local(e.p, 1) +
         " · " + tr("persistance cyclique", "cyclic persistence") + " " + local(e.c, 1) + ".</p>" + (h === T
         ? "<p>" + tr("À h = T, les deux persistances donnent la même prévision pour chaque cible. Modifier λ ne change alors aucune prévision.",
           "At h = T, both persistence forecasts coincide at every target. Changing λ has no effect on the forecasts.") + "</p>"
-        : best > 0 ? "<p>" + tr("À cet horizon, BLEND est", "At this horizon, BLEND is") + " <strong>" + local(gain, 1) + " %</strong> " + tr("sous la meilleure des deux persistances", "below the better of the two persistences") + ", " +
-        (e.p < e.c ? tr("la persistance.", "persistence.") : tr("la persistance cyclique.", "cyclic persistence.")) + "</p>" : "");
+        : isFinite(gain) ? "<p>" + tr("nRMSE (RMSE divisée par la moyenne des cibles, sans unité)", "nRMSE (RMSE divided by the mean of the targets, no unit)") + tr(" : ", ": ") + "BLEND <strong>" + local(e.b.rmse / e.m, 3) + "</strong>, " + tr("contre", "against") + " " + local(best / e.m, 3) + " " +
+        (e.p < e.c ? tr("pour la persistance, la meilleure des deux à cet horizon", "for persistence, the better of the two at this horizon") : tr("pour la persistance cyclique, la meilleure des deux à cet horizon", "for cyclic persistence, the better of the two at this horizon")) + ". " + tr("Gain :", "Gain:") + " <strong>" + local(gain, 3) + "</strong>.</p>" : "");
       // 1. the forecast itself over three whole periods, starting in the middle of the night
       var q0 = nightStart(x, T), k0 = ((q0 - T - h) % T + 2 * T) % T, nper = Math.max(1, Math.floor((e.b.pred.length - k0) / T) - 2), wEl = box.querySelector("#bl-w");
       wEl.max = nper; if (+wEl.value > nper) wEl.value = nper;
@@ -379,7 +383,7 @@
         { pts: M, color: "#7252a3", label: tr("mélange manuel", "manual forecast") + " (λ = " + local(lu, 2) + ")", dash: "dotted" },
         { pts: P, color: "#ad5200", label: tr("persistance (dernière valeur)", "persistence (last value)"), dash: true },
         { pts: C, color: "#8a96a3", label: tr("persistance cyclique (une période plus tôt)", "cyclic persistence (one period earlier)"), dash: true }, { pts: B, color: "#3c8d5a", label: "BLEND" }],
-        { xlabel: tr("périodes dans la fenêtre (chaque graduation : milieu de la nuit)", "periods in the window (each tick: middle of the night)"), ylabel: "signal", xmin: 0, xmax: 3, aria: tr("Prévisions et observation sur trois périodes entières", "Forecasts and observation over three whole periods") });
+        { xlabel: tr("périodes dans la fenêtre (chaque graduation : milieu de la nuit)", "periods in the window (each tick: middle of the night)"), ylabel: "signal", xmin: 0, xmax: 3, aria: tr("Prévisions et observation sur trois périodes entières", "Forecasts and observation over three whole periods") });
       // 2. the parabola at one phase, with the reader's lambda and the least-squares one
       var phEl = box.querySelector("#bl-ph"), key = T + "|" + h + "|" + x.length + "|" + x[0];
       phEl.max = T;
@@ -392,28 +396,28 @@
       for (t = T + 1; t <= x.length - h; t++) if ((t - 1) % T === p) { ys.push(x[t + h - 1]); rs.push(x[t - 1]); cs.push(x[t + h - T - 1]); }
       function E(l) { var s2 = 0; for (var i = 0; i < ys.length; i++) s2 += Math.pow(ys[i] - (1 - l) * cs[i] - l * rs[i], 2); return Math.sqrt(s2 / ys.length); }
       var par = []; for (var j = 0; j <= 50; j++) par.push([j / 50, E(j / 50)]);
-      box.querySelector(".bl-o2").innerHTML = "<p>" + tr("Départ au pas", "Start at step") + " " + (p + 1) + " (" + ys.length + " " + tr("cibles", "targets") + ") : " + tr("persistance cyclique", "cyclic persistence") + " (λ = 0) " + local(E(0), 1) + " · " + tr("persistance", "persistence") + " (λ = 1) " + local(E(1), 1) +
-        " · " + tr("votre λ", "your λ") + " = " + local(lu, 2) + " : <strong>" + local(E(lu), 1) + "</strong> · BLEND λ = " + local(ls, 2) + " : <strong>" + local(E(ls), 1) + "</strong>.</p>";
+      box.querySelector(".bl-o2").innerHTML = "<p>" + tr("Départ au pas", "Start at step") + " " + (p + 1) + " (" + ys.length + " " + tr("cibles) : ", "targets): ") + tr("persistance cyclique", "cyclic persistence") + " (λ = 0) " + local(E(0), 1) + " · " + tr("persistance", "persistence") + " (λ = 1) " + local(E(1), 1) +
+        " · " + tr("votre λ", "your λ") + " = " + local(lu, 2) + tr(" : <strong>", ": <strong>") + local(E(lu), 1) + "</strong> · BLEND λ = " + local(ls, 2) + tr(" : <strong>", ": <strong>") + local(E(ls), 1) + "</strong>.</p>";
       box.querySelector(".bl-p2").innerHTML = lineChart([{ pts: par, color: "#3c8d5a", label: tr("RMSE de cette phase selon λ", "RMSE at this phase against λ") },
         { pts: [[lu, E(lu)]], color: "#7252a3", marker: true, label: tr("votre λ", "your λ") }, { pts: [[ls, E(ls)]], color: "#3c8d5a", marker: true, label: tr("λ de BLEND", "BLEND λ") }],
         { xlabel: tr("λ (0 = période précédente, 1 = dernière valeur)", "λ (0 = one period earlier, 1 = latest value)"), ylabel: "RMSE", xmin: 0, xmax: 1, ymin: 0.8 * E(ls), aria: tr("Erreur à une phase selon le poids du mélange", "Error at one phase against the blending weight") });
-      box.querySelector(".bl-p3").innerHTML = lineChart([{ pts: e.b.lambda.map(function (l, i) { return [i + 1, l]; }), color: "#3c8d5a", label: tr("BLEND λ à chaque phase (point : phase ci-dessus)", "BLEND λ at every phase (the dot: the phase above)") },
+      box.querySelector(".bl-p3").innerHTML = lineChart([{ pts: e.b.lambda.map(function (l, i) { return [i + 1, l]; }), color: "#3c8d5a", label: tr("BLEND λ à chaque phase (point : phase ci-dessus)", "BLEND λ at every phase (the dot: the phase above)") },
         { pts: [[p + 1, ls]], color: "#3c8d5a", marker: true }],
         { xlabel: tr("pas de départ dans le cycle", "start step within the cycle"), ylabel: "λ", xmin: 1, xmax: T, ymin: 0, ymax: 1, aria: tr("Poids BLEND selon la phase", "BLEND weight by phase") });
       // 3. gain over the better persistence, for every horizon up to one period
       var G = [], cross = 0;
-      for (var hh = 1; hh <= T; hh++) { var r = errs(x, T, hh), refError = Math.min(r.p, r.c); if (refError > 0) G.push([hh, 100 * (1 - r.b.rmse / refError)]); if (!cross && r.c <= r.p) cross = hh; }
-      var gainSeries = [{ pts: G, color: "#3c8d5a", label: tr("Gain de BLEND sur la meilleure persistance (%)", "BLEND gain over the better persistence (%)") }];
+      for (var hh = 1; hh <= T; hh++) { var r = errs(x, T, hh), refError = Math.min(r.p, r.c); if (refError > 0 && r.m > 0) G.push([hh, (refError - r.b.rmse) / r.m]); if (!cross && r.c <= r.p) cross = hh; }
+      var gainSeries = [{ pts: G, color: "#3c8d5a", label: tr("Gain de BLEND sur la meilleure persistance (différence de nRMSE)", "BLEND gain over the better persistence (difference of nRMSE)") }];
       if (isFinite(gain)) gainSeries.push({ pts: [[h, gain]], color: "#3c8d5a", marker: true });
       box.querySelector(".bl-p4").innerHTML = G.length ? lineChart(gainSeries,
-        { xlabel: tr("horizon h (pas)", "horizon h (steps)"), ylabel: tr("gain (%)", "gain (%)"), xmin: 1, xmax: T, ymin: 0, aria: tr("Gain de BLEND selon l’horizon", "Gain of BLEND against horizon") }) : "<p>" + tr("Le gain relatif est indéfini si l’erreur de référence est nulle. Lire les erreurs absolues ci-dessus.", "Relative gain is undefined when the reference error is zero. Read the absolute errors above.") + "</p>";
-      box.querySelector(".bl-o4").innerHTML = "<p>" + (cross ? tr("Premier horizon où la persistance cyclique égale ou bat la persistance : h = ", "First horizon where cyclic persistence matches or beats persistence: h = ") + cross + tr(" pas. Ce résultat ne vaut pas nécessairement à tous les horizons suivants.", " steps. This need not hold at every later horizon.")
+        { xlabel: tr("horizon h (pas)", "horizon h (steps)"), ylabel: tr("gain (nRMSE)", "gain (nRMSE)"), xmin: 1, xmax: T, ymin: 0, aria: tr("Gain de BLEND selon l’horizon", "Gain of BLEND against horizon") }) : "<p>" + tr("Le gain n’est pas défini ici : l’erreur de référence est nulle, ou la moyenne du signal n’est pas positive. Lire les RMSE ci-dessus.", "The gain is not defined here: the reference error is zero, or the mean of the signal is not positive. Read the RMSE above.") + "</p>";
+      box.querySelector(".bl-o4").innerHTML = "<p>" + (cross ? tr("Premier horizon où la persistance cyclique égale ou bat la persistance : h = ", "First horizon where cyclic persistence matches or beats persistence: h = ") + cross + tr(" pas. Ce résultat ne vaut pas nécessairement à tous les horizons suivants.", " steps. This need not hold at every later horizon.")
         : tr("La persistance a la RMSE la plus faible à chaque horizon testé.", "Persistence has lower RMSE at every tested horizon.")) + " " + tr("Le mélange est utile lorsque les deux références sont proches. Le gain calculé ici ne peut être négatif car les poids sont ajustés et évalués sur ces mêmes données.", "Blending matters most where neither wins clearly. Never negative here, since the weights are fitted on these same data.") + "</p>";
     }
     box.querySelector(".bl-real").addEventListener("click", function () {
       function load(j) {
         real = j; box.querySelector("#bl-d").value = j.x.join("\n"); box.querySelector("#bl-T").value = j.T; box.querySelector("#bl-h").value = 2;
-        box.querySelector(".bl-src").innerHTML = tr("Puissance CA (W), depuis le ", "AC power (W), from ") + j.start_utc.slice(0, 10) + tr(" (UTC) ; phase 1 = 00 h 00, un pas = 30 min. <a href=\"https://doi.org/", ", UTC; phase 1 = 00:00, one step = 30 min. <a href=\"https://doi.org/") + j.doi + "\">PV_ELM_pred</a>, " + tr("exemple public.", "public example.");
+        box.querySelector(".bl-src").innerHTML = tr("Puissance CA (W), depuis le ", "AC power (W), from ") + j.start_utc.slice(0, 10) + tr(" (UTC) ; phase 1 = 00 h 00, un pas = 30 min. <a href=\"https://doi.org/", ", UTC; phase 1 = 00:00, one step = 30 min. <a href=\"https://doi.org/") + j.doi + "\">PV_ELM_pred</a>, " + tr("exemple public.", "public example.");
         upd();
       }
       if (real) { load(real); return; }
@@ -425,10 +429,10 @@
     var fr = document.documentElement.lang === "fr";
     var fmtLocale = function (v) { var s = fmt(v); return fr ? s.replace(".", ",") : s; };
     var tests = fr
-      ? '<p class="cvt-note">Vérifié par comparaison avec le code de référence : <a href="/tools/js-tests.html">cas de test</a>. Tout s’exécute dans votre navigateur ; aucune donnée n’est envoyée.</p>'
+      ? '<p class="cvt-note">Vérifié par comparaison avec le code de référence : <a href="/tools/js-tests.html">cas de test</a>. Tout s’exécute dans votre navigateur ; aucune donnée n’est envoyée.</p>'
       : TESTS;
     box.innerHTML = dataBox("sc-d", ["x", "cs"], fr
-      ? "Deux colonnes : irradiance mesurée puis irradiance de ciel clair (une ligne par pas de temps). Démonstration horaire chargée ; vous pouvez coller vos données."
+      ? "Deux colonnes : irradiance mesurée puis irradiance de ciel clair (une ligne par pas de temps). Démonstration horaire chargée ; vous pouvez coller vos données."
       : "Two columns: measured irradiance, clear-sky irradiance (one row per time step). Demo data loaded (hourly); paste your own.") +
       '<div class="cvt-grid">' + num(fr ? "Pas de temps par jour T" : "Steps per day T", "sc-T", 24, 1) + slider(fr ? "Horizon n" : "Horizon n", "sc-n", 1, 12, 1, 1, fr ? "pas" : "steps") + num(fr ? "Plancher diffus d (fraction de lumière restant sous un nuage épais)" : "Diffuse floor d (fraction of light left under thick cloud)", "sc-dd", 0.2, 0.05) + "</div>" +
       '<div class="cvt-out" aria-live="polite"></div>' + tests;
@@ -441,7 +445,7 @@
         : "<p>Need more rows than T/2 + 2, n ≤ T/2 and 0 ≤ d &lt; 1.</p>"; return; }
       var r = CVT.forecastability(I, C, T, n, d);
       box.querySelector(".cvt-out").innerHTML = fr
-        ? "<p>sCV = <strong>" + fmtLocale(r.scv) + "</strong> (0 : ciel clair ; 1 : alternance aléatoire entre ciel clair et couvert) · " +
+        ? "<p>sCV = <strong>" + fmtLocale(r.scv) + "</strong> (0 : ciel clair ; 1 : alternance aléatoire entre ciel clair et couvert) · " +
           "ρ<sub>max</sub> = " + fmtLocale(r.rho_max) + " au retard " + r.lag + " · F = <strong>" + fmtLocale(r.F) + "</strong> (plus F est élevé, plus cet horizon est prévisible selon l’indice).</p>"
         : "<p>sCV = <strong>" + fmt(r.scv) + "</strong> (0: clear sky; 1: a sky switching at random between clear and overcast) · " +
           "ρ<sub>max</sub> = " + fmt(r.rho_max) + " at lag " + r.lag + " · F = <strong>" + fmt(r.F) + "</strong> (higher: easier to forecast " + n + " step" + (n > 1 ? "s" : "") + " ahead).</p>";
@@ -511,17 +515,17 @@
       slider(tr("DTA (distance to agreement), espace", "DTA (distance to agreement), spatial"), "gm-dta", 0.5, 3, 0.5, 2, "km") +
       slider(tr("TTA (time to agreement), temps", "TTA (time to agreement), temporal"), "gm-tta", 5, 30, 5, 30, "min") +
       slider(tr("IDT (intensity difference threshold), intensité", "IDT (intensity difference threshold), intensity"), "gm-idt", 10, 100, 5, 50, "W/m²") +
-      '</div><div class="btns"><button type="button" class="cvt-btn" id="gm-art">' + tr("Tolérances de l’article (2 km, 30 min, 50 W/m²)", "Tolerances of the article (2 km, 30 min, 50 W/m²)") + '</button>' +
+      '</div><div class="btns"><button type="button" class="cvt-btn" id="gm-art">' + tr("Tolérances de l’article (2 km, 30 min, 50 W/m²)", "Tolerances of the article (2 km, 30 min, 50 W/m²)") + '</button>' +
       '<button type="button" class="cvt-btn" id="gm-play" aria-pressed="false">▶ ' + tr("Éloigner le nuage prévu", "Move the forecast cloud away") + '</button></div>' +
       '<div class="cvt-maps"><figure><canvas width="40" height="40" id="gm-obs"></canvas><figcaption>' + tr("Observation à l’instant t", "Observed at time t") + '</figcaption></figure>' +
       '<figure><canvas width="40" height="40" id="gm-pred"></canvas><figcaption>' + tr("Prévision pour l’instant t", "Forecast for time t") + '</figcaption></figure>' +
       '<figure><canvas width="40" height="40" id="gm-err"></canvas><figcaption>' + tr("Erreur ponctuelle |prévision − observation|", "Pointwise error |forecast − observed|") + '</figcaption></figure>' +
-      '<figure><canvas width="40" height="40" id="gm-g"></canvas><figcaption>' + tr("Carte γ : vert γ ≤ 1, rouge γ &gt; 1", "γ map: green γ ≤ 1 (accepted), red γ &gt; 1") + '</figcaption></figure></div>' +
+      '<figure><canvas width="40" height="40" id="gm-g"></canvas><figcaption>' + tr("Carte γ : vert γ ≤ 1, rouge γ &gt; 1", "γ map: green γ ≤ 1 (accepted), red γ &gt; 1") + '</figcaption></figure></div>' +
       '<div class="cvt-out" aria-live="polite"></div>' +
       '<p class="cvt-hint">' + tr(
-        "Scène synthétique : ciel clair à 800 W/m², nuage atténuant l’irradiance de 500 W/m² et se déplaçant vers l’est à 12 km/h ; maille de 0,5 km sur 20 km, observations toutes les 5 min. γ suit l’équation (1) de l’article. Le GPR affiché est la part des pixels acceptés de cette carte 2D. Illustration pédagogique, pas un résultat de l’article. Le terme temporel suit l’article ; la fonction MATLAB archivée le traite différemment (voir la note sur les unités).",
+        "Scène synthétique : ciel clair à 800 W/m², nuage atténuant l’irradiance de 500 W/m² et se déplaçant vers l’est à 12 km/h ; maille de 0,5 km sur 20 km, observations toutes les 5 min. γ suit l’équation (1) de l’article. Le GPR affiché est la part des pixels acceptés de cette carte 2D. Illustration pédagogique, pas un résultat de l’article. Le terme temporel suit l’article ; la fonction MATLAB archivée le traite différemment (voir la note sur les unités).",
         "Synthetic scene: clear sky 800 W/m², one cloud dimming by 500 W/m² and moving east at 12 km/h, grid of 0.5 km over 20 km, observed images every 5 min. γ follows Eq. (1) of the article; the displayed GPR is the share of accepted pixels on this 2D map. An illustration of the definition, not a result of the article. The temporal term follows the article; the archived MATLAB function treats it differently (see the note on units)."
-      ) + '</p>' + (fr ? '<p class="cvt-note">Comparé au code de référence : <a href="/tools/js-tests.html">cas de vérification</a>.</p>' : TESTS);
+      ) + '</p>' + (fr ? '<p class="cvt-note">Comparé au code de référence : <a href="/tools/js-tests.html">cas de vérification</a>.</p>' : TESTS);
     var timer = null, N = 40, DX = 0.5, DT = 5, NT = 19, TP = 9;
     function val(id) { return +box.querySelector("#" + id).value; }
     function paint(id, M, f) {
@@ -540,13 +544,13 @@
       var E = s.pred.map(function (r, i) { return r.map(function (v, j) { return Math.abs(v - obs[i][j]); }); }), bad = 0;
       E.forEach(function (r) { r.forEach(function (v) { if (v > o.IDT) bad++; }); });
       paint("gm-obs", obs, sky); paint("gm-pred", s.pred, sky); paint("gm-err", E, err); paint("gm-g", g.map, gcol);
-      box.querySelector(".cvt-out").innerHTML = "<p>GPR = <strong>" + local(g.gpr, 1) + " %</strong>" +
+      box.querySelector(".cvt-out").innerHTML = "<p>GPR = <strong>" + local(g.gpr, 1) + tr(" %", "%") + "</strong>" +
         tr(" des pixels acceptés", " of the pixels accepted") + " (γ ≤ 1) · γ̄ = " + local(g.mean, 2) + " · γ<sub>max</sub> = " + local(g.max, 2) +
-        "</p><p>" + tr("Vue ponctuelle", "Pointwise view") + " : RMSE = <strong>" + local(g.rmse, 0) + " W/m²</strong>, " +
-        local(100 * bad / (N * N), 1) + " %" + tr(" des pixels dépassent IDT. ", " of the pixels differ by more than IDT. ") +
+        "</p><p>" + tr("Vue ponctuelle", "Pointwise view") + tr(" : ", ": ") + "RMSE = <strong>" + local(g.rmse, 0) + " W/m²</strong>, " +
+        local(100 * bad / (N * N), 1) + tr(" % des pixels dépassent IDT. ", "% of the pixels differ by more than IDT. ") +
         (o.shiftY !== 0 && o.bias === 0 && o.lag === 0 ? tr("Un nuage décalé crée deux zones d’erreur ponctuelle. γ tient compte du déplacement dans les tolérances choisies.", "A displaced cloud creates two pointwise-error regions. γ accounts for that displacement within the chosen tolerances.") :
-         o.lag !== 0 && o.shiftY === 0 ? tr("Un nuage en avance ou en retard est un déplacement temporel : TTA intervient dans son acceptation.", "A late or early cloud is a displacement in time: TTA contributes to its acceptance.") :
-         o.bias !== 0 && o.shiftY === 0 && o.lag === 0 ? tr("Le biais d’intensité intervient dans IDT. La recherche de voisinage peut trouver une intensité plus proche : inspectez la carte.", "Intensity bias contributes through IDT. A spatial or temporal search can find a closer intensity; inspect the map.") :
+         o.lag !== 0 && o.shiftY === 0 ? tr("Un nuage en avance ou en retard est un déplacement temporel : TTA intervient dans son acceptation.", "A late or early cloud is a displacement in time: TTA contributes to its acceptance.") :
+         o.bias !== 0 && o.shiftY === 0 && o.lag === 0 ? tr("Le biais d’intensité intervient dans IDT. La recherche de voisinage peut trouver une intensité plus proche : inspectez la carte.", "Intensity bias contributes through IDT. A spatial or temporal search can find a closer intensity; inspect the map.") :
          tr("Les erreurs se combinent dans une distance normalisée selon les tolérances retenues.", "Errors combine in a normalized distance under the selected tolerances.")) + "</p>";
     }
     box.querySelector("#gm-art").addEventListener("click", function () { box.querySelector("#gm-dta").value = 2; box.querySelector("#gm-tta").value = 30; box.querySelector("#gm-idt").value = 50; upd(); });

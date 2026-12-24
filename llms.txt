@@ -11,7 +11,9 @@ This domain is the technical library. Human entry points live on www.cyrilvoyant
 - [Interactive tools](https://www.cyrilvoyant.com/tools/) / [Outils interactifs](https://www.cyrilvoyant.com/fr/outils/): catalog of calculators, demonstrations and applications; actual interface languages are explicit.
 - [Interactive inventory JSON](https://www.cyrilvoyant.com/interactive-resources.json) and [reading map](https://www.cyrilvoyant.com/llm.md).
 - [Tools specification JSON](https://cyrilvoyant.github.io/tools-spec.json): parameters, presets, outputs and experiments of the calculators on this site (nice, blend, scv, gamma, thyroid, lql).
-- [Technical method guides](https://cyrilvoyant.github.io/#methods): mainly English. A French overview does not imply a translated calculator.
+- [Technical method guides](https://cyrilvoyant.github.io/#methods): every guide, worked example and software page exists in English and in French ([Méthodes & codes](https://cyrilvoyant.github.io/fr/)).
+
+- Front pages of the guides and codes: [Codes & methods](https://cyrilvoyant.github.io/) / [Méthodes & codes](https://cyrilvoyant.github.io/fr/).
 
 ## Files for language models, ontology and French guides
 
@@ -31,6 +33,19 @@ French guides (the English page is the reference; calculators keep the interface
 - [BLEND et CLIPER : des références de persistance cyclostationnaire](https://cyrilvoyant.github.io/methods/persistence-blend-fr.html): Comprendre BLEND et CLIPER : équations de persistance cyclostationnaire, résultats publiés, code MATLAB corrigé, tableaux et limites.
 - [Prévision solaire, simplement : idées et méthodes](https://cyrilvoyant.github.io/methods/solar-forecasting-made-simple-fr.html): Guide en français des méthodes de prévision solaire : prévisibilité, références BLEND, NICE, indice γ, modèles frugaux, résultats, limites et codes.
 - [Variabilité et prévisibilité de l’éclairement solaire : sCV et F](https://cyrilvoyant.github.io/methods/solar-variability-scv-fr.html): Coefficient de variation stochastique sCV et indice de prévisibilité F : définitions, résultats publiés, hypothèses, limites et calculateur interactif.
+- [Make_Stationary : la désaisonnalisation aide-t-elle à prévoir ?](https://cyrilvoyant.github.io/methods/make-stationary-fr.html): La désaisonnalisation par ELM frugal testée sur 9 séries (solaire, vent, demande) : un résidu plus propre ne donne pas une meilleure prévision. Code MATLAB.
+- [MIMO-ELM : prévoir d’un coup les sources d’un réseau insulaire](https://cyrilvoyant.github.io/methods/mimo-elm-energy-mix-fr.html): Un seul ELM prévoit tout le mix électrique corse : pourquoi prévoir les sources ensemble, SISO, MIMO ou MIMO-MH, données ouvertes EDF et code ouvert.
+- [PV_ELM_pred : persistance, autorégression et ELM comparés](https://cyrilvoyant.github.io/methods/pv-elm-fr.html): Banc d’essai Python ouvert : persistance, AR linéaire et 14 variantes d’ELM pour une prévision frugale du PV, de l’éclairement et de la météo.
+- [Prévision satellite de l’éclairement : une maille, un voisinage ou tout le champ](https://cyrilvoyant.github.io/methods/satellite-irradiance-space-fr.html): Prévisions par maille, voisinage, champ entier et champ compressé (HelioClim-3, Corse) : erreurs, paramètres stockés et codes MATLAB/Python ouverts.
+- [Prévision par persistance BLEND : un exemple pas à pas](https://cyrilvoyant.github.io/teaching/blend-worked-example-fr.html): Un exemple chiffré de la persistance BLEND, un poids par phase ajusté par moindres carrés : données passées seulement, résultats du code, sources et limites.
+- [Persistance, AR et ELM comparés sur des données publiques](https://cyrilvoyant.github.io/teaching/reference-model-comparison-fr.html): Comparaison interactive sur les données de Palaiseau : test chronologique mis de côté, mêmes valeurs à prévoir et coût de chaque modèle affiché.
+- [Bases de la prévision solaire : un exemple guidé, dix ans à Ajaccio](https://cyrilvoyant.github.io/teaching/solar-forecasting-basics-fr.html): Prévoir l’éclairement solaire une heure à l’avance, pas à pas : différence à la tendance, AR(1) et AR(p) par moindres carrés, persistance, scores, ELM.
+- [Prévoir la ressource solaire intermittente : un cours](https://cyrilvoyant.github.io/teaching/solar-forecasting-course-fr.html): Cours de Cyril Voyant (Mines Paris – PSL) : rayonnement solaire, indice de ciel clair, modèles AR, métriques NICE, ELM, apprentissage en ligne, IA frugale.
+- [Persistance stochastique et prévision solaire : un exemple](https://cyrilvoyant.github.io/teaching/stochastic-persistence-worked-example-fr.html): La persistance stochastique additive et multiplicative, expliquée avec trois observations : équations de la source et limites pratiques.
+- [Calculateurs vérifiés face aux codes de référence](https://cyrilvoyant.github.io/tools/js-tests-fr.html): Les calculateurs JavaScript de cyrilvoyant.github.io (dose LQ/LQL, protocole thyroïde, NICE, BLEND, sCV et F, ARTU) comparés aux codes de référence.
+- [LQL-Equiv : calculateur en ligne gratuit d’EQD2, BED, NTCP et TCP](https://cyrilvoyant.github.io/tools/lql-equiv-fr.html): Calculateur gratuit d’EQD2, BED, NTCP, TCP et risque de cancer avec le modèle LQL, dans le navigateur. Validé sur 4 438 schémas. Recherche et enseignement.
+- [WebSemantic : des codes qui demandent avant de calculer](https://cyrilvoyant.github.io/tools/websemantic-fr.html): Quand un modèle de langage devine les données manquantes, le résultat change jusqu’à un facteur 2,6. WebSemantic vérifie chaque entrée et demande. Gratuit.
+- [L’excellence scientifique en 2026 : publier ne suffit plus](https://cyrilvoyant.github.io/talks/research-excellence-fr.html): Conférence et préprint SSRN de Cyril Voyant : le cadre RTVACOS, où rigueur, transparence, visibilité et adoption se multiplient pour donner l’impact.
 
 ## Guiding thread: understand before you compute
 
@@ -212,3 +227,7 @@ Consult the citation and metadata files available in each repository for authors
 - [How much model is enough for endogenous, edge-oriented PV power, solar irradiance and weather forecasting?](https://doi.org/10.1016/j.egyai.2026.100990): Energy and AI 26 (2026), 100990. [Wikidata](https://www.wikidata.org/wiki/Q142767439).
 - [Frugal forecasting at the edge: a 53-parameter model is often enough](https://www.cyrilvoyant.com/latest-publications-and-news/energy-ai-frugal-forecasting/): Frugal AI at the edge: Cyril Voyant and colleagues show that a 53-parameter linear model forecasts PV power and weather on the sensor almost as well as, or better than, a 500 times larger ELM (Energy and AI, 2026).
 - [Frugalité et edge : un modèle de 53 paramètres suffit souvent pour prévoir](https://www.cyrilvoyant.com/fr/actualites/energy-ai-frugal-forecasting/): IA frugale en edge : Cyril Voyant et ses coauteurs montrent qu'un modèle linéaire de 53 paramètres prévoit la puissance PV et la météo sur le capteur presque aussi bien, ou mieux, qu'une ELM 500 fois plus grosse (Energy and AI, 2026).
+
+## Also useful
+
+- [Checks of the interactive tools](https://cyrilvoyant.github.io/tools/js-tests.html): every calculator run in the browser against the reference codes ([français](https://cyrilvoyant.github.io/tools/js-tests-fr.html)).

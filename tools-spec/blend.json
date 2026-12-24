@@ -21,8 +21,8 @@
   "en": "BLEND is a convex combination of persistence and cyclic persistence. See the weights computed on a time series."
  },
  "summary": {
-  "fr": "Avec la référence de ciel clair, CLIPER sur le rapport à la tendance x/CS bat BLEND sur x/CS de 1 à 2 % à tous les horizons, sur l’ensemble des journées de test réunies. BLEND gagne seulement dans la classe des journées stables, connue après observation.",
-  "en": "With a clear-sky reference, CLIPER on x/CS beats BLEND on x/CS at all horizons across all test days combined, by 1 to 2 %, and it is simpler. BLEND wins only on stable days, a class known only after the fact."
+  "fr": "Avec la référence de ciel clair, CLIPER sur le rapport à la tendance x/CS bat BLEND sur x/CS de 0,004 à 0,011 de nRMSE à tous les horizons, sur l’ensemble des journées de test réunies. BLEND gagne seulement dans la classe des journées stables, connue après observation.",
+  "en": "With a clear-sky reference, CLIPER on x/CS beats BLEND on x/CS at all horizons across all test days combined, by 0.004 to 0.011 of nRMSE, and it is simpler. BLEND wins only on stable days, a class known only after the fact."
  },
  "parameters": [
   {

@@ -1,6 +1,9 @@
 'use strict';
 (async () => {
   const status = document.getElementById('loading');
+  const fr = document.documentElement.lang === 'fr';                        // the page is in English or in French
+  const L = (en, f) => fr ? f : en, dec = v => fr ? String(v).replace('.', ',') : String(v);
+  const nom = n => fr && n === 'Persistence' ? 'Persistance' : n;
   try {
     const response = await fetch('/assets/data/palaiseau-reference-demo.json');
     if (!response.ok) throw new Error('Data unavailable');
@@ -23,7 +26,7 @@
         if (text !== undefined) el.textContent = text;
         svg.append(el); return el;
       }
-      element('title', {}, 'Observed PV power, persistence and ' + model.value + ', timestamps in UTC');
+      element('title', {}, L('Observed PV power, persistence and ', 'Puissance PV mesurée, persistance et ') + model.value + L(', timestamps in UTC', ', heures en UTC'));
       for (let j = 0; j <= 4; j++) {
         const y = 260 - j * 52;
         element('line', {x1:60, x2:875, y1:y, y2:y, stroke:'#c4d2df'});
@@ -33,7 +36,7 @@
       series.forEach((s, index) => {
         const points = s.slice(start,stop).map((v,i) => `${60+i*815/Math.max(1,stop-start-1)},${260-v/max*208}`).join(' ');
         element('polyline', {points,fill:'none',stroke:colors[index],'stroke-width':index===0?2:1.5});
-        element('text', {x:65+index*265,y:25,fill:colors[index],'font-size':14}, ['Observed W','Persistence W',model.value+' W'][index]);
+        element('text', {x:65+index*265,y:25,fill:colors[index],'font-size':14}, [L('Observed W','Mesure (W)'),L('Persistence W','Persistance (W)'),model.value+L(' W',' (W)')][index]);
       });
       const first = target.time[start], last = target.time[stop-1];
       element('text', {x:60,y:290,'font-size':12},first.slice(0,16)+' UTC');
@@ -42,18 +45,19 @@
       const summary = data.summary[h];
       const table = document.getElementById('scores');
       table.replaceChildren();
-      const caption=document.createElement('caption');caption.textContent=`Entire test: ${summary.n_test} targets, horizon ${Number(h)/2} h, ELM seed 0`;table.append(caption);
+      const caption=document.createElement('caption');caption.textContent=L(`Entire test: ${summary.n_test} targets, horizon ${Number(h)/2} h, ELM seed 0`,`Test complet : ${summary.n_test} cibles, horizon ${dec(Number(h)/2)} h, ELM graine 0`);table.append(caption);
       const head=document.createElement('tr');
-      ['Model','RMSE W'].forEach(t=>{const th=document.createElement('th');th.scope='col';th.textContent=t;head.append(th);});table.append(head);
+      [L('Model','Modèle'),L('RMSE W','RMSE (W)')].forEach(t=>{const th=document.createElement('th');th.scope='col';th.textContent=t;head.append(th);});table.append(head);
       Object.entries(summary.test_RMSE_W).forEach(([name,value])=>{
         const row=document.createElement('tr');
-        [name,value.toFixed(1)].forEach(t=>{const cell=document.createElement('td');cell.textContent=t;row.append(cell);});table.append(row);
+        [nom(name),dec(value.toFixed(1))].forEach(t=>{const cell=document.createElement('td');cell.textContent=t;row.append(cell);});table.append(row);
       });
       const selected=summary.models[model.value];
       const errors=selected.seed_rmse_W;
-      document.getElementById('metrics').textContent = `${model.value}: ${selected.stored_coefficients} stored coefficients, ${selected.fitted_coefficients} fitted. Test RMSE across ${errors.length} seed(s): ${Math.min(...errors).toFixed(1)}–${Math.max(...errors).toFixed(1)} W. Plot: one week; scores: entire test.`;
+      const lo=Math.min(...errors).toFixed(1), hi=Math.max(...errors).toFixed(1);
+      document.getElementById('metrics').textContent = fr ? `${model.value} : ${selected.stored_coefficients} coefficients stockés, dont ${selected.fitted_coefficients} ajustés. RMSE de test sur ${errors.length} graine${errors.length>1?'s':''} : de ${dec(lo)} à ${dec(hi)} W. Graphique : une semaine ; scores : test complet.` : `${model.value}: ${selected.stored_coefficients} stored coefficients, ${selected.fitted_coefficients} fitted. Test RMSE across ${errors.length} seed(s): ${lo}–${hi} W. Plot: one week; scores: entire test.`;
     }
     [horizon,model,week].forEach(el=>el.addEventListener('input',update));
-    update(); document.getElementById('controls').hidden=false;status.textContent='Comparison loaded. All controls run locally; no data is uploaded.';
-  } catch (error) { status.textContent='Interactive data could not load. The static results and downloadable calculation remain available.'; }
+    update(); document.getElementById('controls').hidden=false;status.textContent=L('Comparison loaded. All controls run locally; no data is uploaded.','Comparaison chargée. Tout se passe dans votre navigateur ; aucune donnée n’est envoyée.');
+  } catch (error) { status.textContent=document.documentElement.lang === 'fr' ? 'Les données interactives n’ont pas pu être chargées. Les résultats fixes et le calcul à télécharger restent disponibles.' : 'Interactive data could not load. The static results and downloadable calculation remain available.'; }
 })();
