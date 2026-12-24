@@ -1443,7 +1443,7 @@ Monter d’un niveau seulement si son apport est démontré.
 URL: https://cyrilvoyant.github.io/methods/mimo-elm-energy-mix.html
 Title: MIMO-ELM: forecasting every source of an island grid
 Language: en
-Description: Multi-input multi-output extreme learning machines for the Corsican electricity mix: why forecast all sources together, SISO vs MIMO vs MIMO-MH…
+Description: One ELM forecasts the whole Corsican electricity mix: why forecast all sources together, SISO, MIMO or MIMO-MH, EDF open data and open code.
 
 Solar forecasting explained · 22 October 2026 · Published article (MIMO) and manuscript, submission in progress (MIMO-MH, multi-horizon) · open code and data
 MIMO-ELM: forecasting every source of an island electricity grid at once
@@ -1941,7 +1941,7 @@ The γ-index · Variability and forecastability: sCV and F · Persistence refere
 URL: https://cyrilvoyant.github.io/methods/persistence-blend-fr.html
 Title: BLEND et CLIPER : persistance cyclostationnaire
 Language: fr
-Description: Comprendre BLEND et CLIPER : équations de persistance cyclostationnaire, résultats publiés, code MATLAB corrigé, tableaux et limites.
+Description: Comprendre BLEND et CLIPER : équations de persistance cyclostationnaire vérifiées avec Lean, résultats publiés, code MATLAB, tableaux et limites.
 
 Prévision solaire expliquée · Article publié, code ouvert (v1.1.1)
 BLEND et CLIPER : des références de persistance cyclostationnaire
@@ -2172,7 +2172,7 @@ BLEND : exemple guidé · ARTU : exemple guidé · Persistance stochastique : ex
 URL: https://cyrilvoyant.github.io/methods/persistence-blend.html
 Title: BLEND and CLIPER: cyclostationary persistence references
 Language: en
-Description: Persistence is the reference every solar forecast must beat. BLEND, a cyclostationary persistence operator with weights estimated from historical data…
+Description: BLEND and CLIPER, cyclostationary persistence references for solar forecasting: equations checked with Lean, published results, MATLAB code, limits.
 
 Solar forecasting explained · Published article, open code (v1.1.1)
 BLEND and CLIPER: cyclostationary persistence references for solar forecasting
@@ -3098,7 +3098,7 @@ Ce guide parcourt ces niveaux dans l’ordre. Monter d’un niveau seulement si 
 URL: https://cyrilvoyant.github.io/methods/solar-forecasting-made-simple.html
 Title: Solar forecasting, made simple: ideas and methods
 Language: en
-Description: A guided route through solar forecastability, BLEND, NICE, gamma-index and frugal models, with sources, code and collective attribution.
+Description: A guide to solar forecasting methods: forecastability, BLEND references, NICE, gamma-index, frugal models, with results, limits and code.
 
 Solar forecasting explained · Overview of the methods and their status
 Solar forecasting, made simple: ideas and methods
@@ -3463,7 +3463,7 @@ M. Fusella Giuntini, C. Voyant, D. Taieb, D. Barbolosi, A computational framewor
 URL: https://cyrilvoyant.github.io/methods/thyroid-radioiodine.html
 Title: Radioiodine therapy in thyroid cancer: RAIR-Sim model
 Language: en
-Description: A compartmental model of radioactive iodine activity, tumour cells and thyroglobulin, calibrated on 50 patients: equations, parameters, runnable code and…
+Description: A compartmental model of radioactive iodine, tumor cells and thyroglobulin, calibrated on 50 patients: equations, parameters, runnable code and protocols.
 
 Medical modeling explained · 23 October 2026 · Published article (Scientific Reports 2026), open code
 Radioiodine therapy in metastatic thyroid cancer: the RAIR-Sim model
@@ -4140,7 +4140,7 @@ Références de persistance et BLEND · Exemple guidé ARTU · Exemple guidé de
 URL: https://cyrilvoyant.github.io/teaching/reference-model-comparison.html
 Title: Persistence, AR and ELM compared on public PV data
 Language: en
-Description: Interactive Palaiseau teaching comparison with chronological holdout, identical forecast targets and explicit model costs.
+Description: Persistence, AR and ELM compared on public data from Palaiseau: chronological test kept apart, same values to forecast, cost of each model shown.
 
 Teaching demonstration · public data · open code
 Persistence, AR and ELM compared on public PV data
@@ -4290,7 +4290,7 @@ Les trois niveaux sont comparés sur les mêmes données. Monter d’un niveau s
 URL: https://cyrilvoyant.github.io/teaching/solar-forecasting-basics.html
 Title: Solar forecasting basics: ten years of Ajaccio data
 Language: en
-Description: How to forecast solar irradiance one hour ahead, step by step: difference to trend, AR(1) and AR(p) by least squares, persistence references, error metrics…
+Description: How to forecast solar irradiance one hour ahead, step by step: difference to trend, AR(1) and AR(p) by least squares, persistence, scores, ELM.
 
 Teaching · course material, Mines Paris – PSL
 Solar forecasting basics: a worked example on ten years of Ajaccio data
