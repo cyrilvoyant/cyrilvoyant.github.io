@@ -118,6 +118,25 @@ theorem mse_vertex (hI : ∀ s, MemLp (I s) 2 P) (hA : A P I T h t ≠ 0) (l : �
 
 theorem A_nonneg : 0 ≤ A P I T h t := integral_nonneg fun _ => sq_nonneg _
 
+/-- A = 0 only when the two persistences are equal almost surely: the best weight is unique as soon as
+they differ with a positive probability… -/
+theorem A_zero_iff (hI : ∀ s, MemLp (I s) 2 P) : A P I T h t = 0 ↔ I t =ᵐ[P] I (t - T + h) := by
+  have d : Integrable (fun ω => (I t ω - I (t - T + h) ω) ^ 2) P := ((hI t).sub (hI (t - T + h))).integrable_sq
+  unfold A
+  rw [integral_eq_zero_iff_of_nonneg (fun _ => sq_nonneg _) d]
+  constructor
+  · intro e; filter_upwards [e] with ω w
+    exact sub_eq_zero.mp (pow_eq_zero_iff (two_ne_zero) |>.mp w)
+  · intro e; filter_upwards [e] with ω w
+    simp [w]
+
+/-- …and when they are equal, every weight gives the same error: there is nothing to choose. -/
+theorem no_matter (e : I t =ᵐ[P] I (t - T + h)) (k l : ℝ) : mse P I T h t k = mse P I T h t l := by
+  unfold mse
+  refine integral_congr_ae ?_
+  filter_upwards [e] with ω w
+  rw [w]; ring
+
 theorem best_optimal (hI : ∀ s, MemLp (I s) 2 P) (hA : A P I T h t ≠ 0) (l : ℝ) :
     mse P I T h t (best P I T h t) ≤ mse P I T h t l := by
   rw [mse_vertex hI hA l]
@@ -131,30 +150,36 @@ theorem best_unique (hI : ∀ s, MemLp (I s) 2 P) (hA : A P I T h t ≠ 0) (l : 
   have h3 : (l - best P I T h t) ^ 2 = 0 := by nlinarith [sq_nonneg (l - best P I T h t)]
   nlinarith [pow_eq_zero_iff (two_ne_zero) |>.mp h3]
 
+/-- Among the weights of [0, 1], the closest to the vertex of the parabola is the vertex brought back to [0, 1]. -/
+lemma clip_sq (b l : ℝ) (h0 : 0 ≤ l) (h1 : l ≤ 1) : (min 1 (max 0 b) - b) ^ 2 ≤ (l - b) ^ 2 := by
+  rcases le_total b 0 with hb | hb
+  · rw [max_eq_left hb, min_eq_right zero_le_one]; nlinarith
+  · rcases le_total b 1 with hb1 | hb1
+    · rw [max_eq_right hb, min_eq_right hb1]; nlinarith [sq_nonneg (l - b)]
+    · rw [max_eq_right hb, min_eq_left hb1]; nlinarith
+
 /-- Keeping the weight in [0, 1] (Remarks 13 and 16) gives the best possible weighted average. -/
 theorem clip_optimal (hI : ∀ s, MemLp (I s) 2 P) (hA : A P I T h t ≠ 0) (l : ℝ)
     (h0 : 0 ≤ l) (h1 : l ≤ 1) :
     mse P I T h t (min 1 (max 0 (best P I T h t))) ≤ mse P I T h t l := by
   rw [mse_vertex hI hA l, mse_vertex hI hA (min 1 (max 0 (best P I T h t)))]
-  have key : (min 1 (max 0 (best P I T h t)) - best P I T h t) ^ 2 ≤ (l - best P I T h t) ^ 2 := by
-    generalize best P I T h t = b
-    rcases le_total b 0 with hb | hb
-    · rw [max_eq_left hb, min_eq_right zero_le_one]; nlinarith
-    · rcases le_total b 1 with hb1 | hb1
-      · rw [max_eq_right hb, min_eq_right hb1]; nlinarith [sq_nonneg (l - b)]
-      · rw [max_eq_right hb, min_eq_left hb1]; nlinarith
+  have key := clip_sq (best P I T h t) l h0 h1
   nlinarith [mul_le_mul_of_nonneg_left key (A_nonneg (P := P) (I := I) (T := T) (h := h) (t := t))]
 
 /-- With this bounded weight, BLEND never does worse than the two persistences:
 λ = 1 is simple persistence, λ = 0 is cyclic persistence. -/
-theorem never_worse (hI : ∀ s, MemLp (I s) 2 P) (hA : A P I T h t ≠ 0) :
+theorem never_worse (hI : ∀ s, MemLp (I s) 2 P) :
     mse P I T h t (min 1 (max 0 (best P I T h t))) ≤ ∫ ω, (I (t + h) ω - I t ω) ^ 2 ∂P ∧
     mse P I T h t (min 1 (max 0 (best P I T h t))) ≤ ∫ ω, (I (t + h) ω - I (t - T + h) ω) ^ 2 ∂P := by
-  constructor
-  · have := clip_optimal hI hA 1 zero_le_one le_rfl
-    refine this.trans (le_of_eq ?_); unfold mse; congr 1; ext ω; ring
-  · have := clip_optimal hI hA 0 le_rfl zero_le_one
-    refine this.trans (le_of_eq ?_); unfold mse; congr 1; ext ω; ring
+  have e1 : ∫ ω, (I (t + h) ω - I t ω) ^ 2 ∂P = mse P I T h t 1 := by
+    unfold mse; congr 1; ext ω; ring
+  have e0 : ∫ ω, (I (t + h) ω - I (t - T + h) ω) ^ 2 ∂P = mse P I T h t 0 := by
+    unfold mse; congr 1; ext ω; ring
+  rw [e1, e0]
+  by_cases hA : A P I T h t = 0
+  · have e := (A_zero_iff hI).mp hA
+    exact ⟨(no_matter e _ _).le, (no_matter e _ _).le⟩
+  · exact ⟨clip_optimal hI hA 1 zero_le_one le_rfl, clip_optimal hI hA 0 le_rfl zero_le_one⟩
 
 /-- With a weight between 0 and 1, the error stays below the straight line that joins the two persistences… -/
 theorem mse_convex (hI : ∀ s, MemLp (I s) 2 P) (l : ℝ) :
@@ -503,6 +528,20 @@ theorem cliper_cyclo [IsProbabilityMeasure P] (hI : ∀ s, MemLp (I s) 2 P)
   rw [e]; simp only at v; rw [v]
   exact le_add_of_nonneg_right (mul_nonneg (by positivity) (sq_nonneg _))
 
+/-- Brought back to [0, 1], this weight is the best one of that interval: CLIPER is then a weighted average. -/
+theorem cliper_clip [IsProbabilityMeasure P] (hI : ∀ s, MemLp (I s) 2 P)
+    (hD : (m P I (t + h) - m P I t) ^ 2 + sd P I t ^ 2 ≠ 0) (l : ℝ) (h0 : 0 ≤ l) (h1 : l ≤ 1) :
+    mseC P I (m P I (t + h)) h t (min 1 (max 0 (lamCliper P I h t))) ≤ mseC P I (m P I (t + h)) h t l := by
+  have e : lamCliper P I h t = ((m P I (t + h) - m P I t) * (m P I (t + h) - m P I t) + sd P I t ^ 2
+      - rho P I t h * sd P I t * sd P I (t + h)) / ((m P I (t + h) - m P I t) ^ 2 + sd P I t ^ 2) := by
+    unfold lamCliper; congr 1; ring
+  have v := fun k => cliper_vertex (h := h) hI (m P I (t + h)) hD k
+  simp only [← e] at v
+  rw [v l, v (min 1 (max 0 (lamCliper P I h t)))]
+  have key := clip_sq (lamCliper P I h t) l h0 h1
+  have p : 0 ≤ (m P I (t + h) - m P I t) ^ 2 + sd P I t ^ 2 := by positivity
+  nlinarith [mul_le_mul_of_nonneg_left key p]
+
 /-- With the anchor μ(t), the best weight is 1 − ρ σ(t+h) / σ(t). -/
 theorem cliper_anchor_t [IsProbabilityMeasure P] (hI : ∀ s, MemLp (I s) 2 P) (hs : sd P I t ≠ 0) (l : ℝ) :
     mseC P I (m P I t) h t (1 - rho P I t h * sd P I (t + h) / sd P I t) ≤ mseC P I (m P I t) h t l := by
@@ -564,6 +603,22 @@ lemma cov_fc [IsProbabilityMeasure P] (hI : ∀ s, MemLp (I s) 2 P) (lam : 𝕋 
     covariance_add_right ((hI _).const_mul _) ((hI _).const_mul _) ((hI _).const_mul _)]
   simp only [covariance_const_mul_left, covariance_const_mul_right]
   ring
+
+/-- A weighted average never varies more than the more variable of the two values it combines. -/
+theorem variance_le [IsProbabilityMeasure P] (hI : ∀ s, MemLp (I s) 2 P) (lam : 𝕋 → ℝ)
+    (h0 : 0 ≤ lam t) (h1 : lam t ≤ 1) :
+    Var[fc I lam T h t; P] ≤ max (Var[I t; P]) (Var[I (t - T + h); P]) := by
+  have mem : MemLp (fc I lam T h t) 2 P := ((hI _).const_mul _).add ((hI _).const_mul _)
+  have d : 0 ≤ cov[I t - I (t - T + h), I t - I (t - T + h); P] := by
+    rw [covariance_self ((hI _).sub (hI _)).aemeasurable]; exact variance_nonneg _ _
+  rw [covariance_sub_sub (hI _) (hI _) (hI _) (hI _), covariance_comm (I (t - T + h)) (I t),
+    covariance_self (hI _).aemeasurable, covariance_self (hI _).aemeasurable] at d
+  rw [← covariance_self mem.aemeasurable, cov_fc hI, covariance_comm (I (t - T + h)) (I t),
+    covariance_self (hI _).aemeasurable, covariance_self (hI _).aemeasurable]
+  have a := le_max_left (Var[I t; P]) (Var[I (t - T + h); P])
+  have b := le_max_right (Var[I t; P]) (Var[I (t - T + h); P])
+  have p := mul_nonneg h0 (sub_nonneg.mpr h1)
+  nlinarith [mul_nonneg p d, mul_nonneg h0 (sub_nonneg.mpr a), mul_nonneg (sub_nonneg.mpr h1) (sub_nonneg.mpr b)]
 
 /-- **What BLEND keeps**: if the weight repeats at every cycle, the forecast is cyclostationary too, with the
 same period (mean and covariance). -/
@@ -688,6 +743,8 @@ end Blend
 #print axioms Blend.mse_vertex
 #print axioms Blend.best_optimal
 #print axioms Blend.best_unique
+#print axioms Blend.A_zero_iff
+#print axioms Blend.no_matter
 #print axioms Blend.clip_optimal
 #print axioms Blend.never_worse
 #print axioms Blend.mse_convex
@@ -704,12 +761,14 @@ end Blend
 #print axioms Blend.simple_gap_le
 #print axioms Blend.simple_gain
 #print axioms Blend.cliper_cyclo
+#print axioms Blend.cliper_clip
 #print axioms Blend.cliper_anchor_t
 #print axioms Blend.cliper_stat
 #print axioms Blend.op_linear
 #print axioms Blend.op_const
 #print axioms Blend.op_affine
 #print axioms Blend.op_between
+#print axioms Blend.variance_le
 #print axioms Blend.period_kept
 #print axioms Blend.simple_periodic
 #print axioms Blend.forecast_variance

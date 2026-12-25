@@ -1959,13 +1959,13 @@ Monter d’un niveau seulement si son apport est démontré.
 En bref
 BLEND étend la persistance (répéter la dernière mesure) aux séries cyclostationnaires (des séries dont les statistiques se répètent avec un cycle T, ici un jour) : la prévision est une combinaison convexe (moyenne pondérée, poids entre 0 et 1 de somme 1) de la persistance simple I(t) (la dernière valeur) et de la persistance cyclique I(t−T+nΔt) (la valeur de même phase un cycle plus tôt ; n = horizon en pas, Δt = pas de temps), avec un poids par phase du cycle. Dans sa forme simplifiée, le poids de la dernière valeur est \(\tilde\lambda=\tfrac12(1+\rho(t,n\Delta t))\), où ρ est la corrélation locale à cette phase (sans unité, entre −1 et 1 ; voir NICE pour la persistance prise comme repère).
 Il utilise les moyennes, variances et covariances périodiques. Il ne demande ni entraînement d’un réseau de neurones, ni modèle de ciel clair, mais il faut des observations passées pour estimer les statistiques du cycle. Sur une série photovoltaïque publique, BLEND avec le meilleur poids par phase a une erreur plus faible que les deux persistances à tous les horizons testés, de 1 à 9 heures.
-Les formules de cette page sont vérifiées avec Lean 4, un programme qui contrôle les démonstrations mathématiques : 32 énoncés, tous acceptés.
+Les formules de cette page sont vérifiées avec Lean 4, un programme qui contrôle les démonstrations mathématiques : 36 énoncés, tous acceptés.
 Publié dans Applied Mathematical Modelling 157, 116988 (2026) par C. Voyant, C. Banes, L. Garcia-Gutierrez, G. Notton, M. Despotovic et Z. M. Yaseen ; code MATLAB vérifié v1.1.1, doi:10.5281/zenodo.18812333.
 Ce que BLEND ajoute
 L’étude développe des prévisions de référence analytiques, qui exploitent des statistiques périodiques. L’article dérive le poids optimal, en erreur quadratique moyenne, entre la persistance simple et la persistance cyclique, pour des processus stationnaires puis périodiquement stationnaires, et sa limite analytique, le coefficient \(\tilde\lambda=\tfrac12(1+\rho)\), où ρ est la corrélation locale entre la dernière valeur et la valeur à prévoir : une référence sans entraînement, qui utilise la variance et la covariance périodiques.
 Erreur (nRMSE : RMSE divisée par la moyenne des observations, sans unité ; plus bas = mieux) de quatre références sans réseau de neurones, sur une série photovoltaïque publique (Palaiseau, moyennes horaires, heures de jour). Les poids sont ajustés sur la première moitié des données et évalués sur la seconde avec le code vérifié v1.1.1. BLEND avec le meilleur poids par phase (moindres carrés) reste sous les deux persistances à tous les horizons ; le poids simplifié n’y parvient qu’à une heure.
 Suivre l’exemple chiffré
-Cyril Voyant · Publié le 19 octobre 2026 · Mis à jour le 24 décembre 2026
+Cyril Voyant · Publié le 19 octobre 2026 · Mis à jour le 25 décembre 2026
 BLEND, l’opérateur de persistance cyclostationnaire de Cyril Voyant et ses coauteurs (Applied Mathematical Modelling, 2026, doi:10.1016/j.apm.2026.116988 · BibTeX), est une combinaison convexe de la persistance ordinaire et de la persistance cyclique (même phase, cycle précédent). Il donne une prévision de référence, avec des poids estimés sur des données passées, pour des séries énergétiques à corrélation périodique.
 Questions sur la persistance en prévision solaire
 Pourquoi comparer une prévision solaire à la persistance ?
@@ -1983,37 +1983,37 @@ Ici \(I(t)\) est la série, \(\Delta t\) son pas de temps, \(n\) l’horizon en 
 Les opérateurs de persistance (définitions 1 à 5)
 Persistance simple P (déf. 1) : \(\hat I(t+n\Delta t)=I(t)\).
 Persistance cyclique P⟲ (déf. 2) : \(\hat I(t+n\Delta t)=I(t-T+n\Delta t)\), la même phase un cycle plus tôt.
-Persistance intelligente (déf. 3) : \(\hat I(t+n\Delta t)=\dfrac{I(t)}{I_{\mathrm{ref}}(t)}\,I_{\mathrm{ref}}(t+n\Delta t)\), avec une référence telle que le ciel clair.
+Persistance intelligente (déf. 3) : \(\hat I(t+n\Delta t)=\dfrac{I(t)}{I_{\mathrm{ref}}(t)}\,I_{\mathrm{ref}}(t+n\Delta t)\), avec une référence telle que le ciel clair. Le rapport n’est utilisé que si la référence dépasse un seuil fixé ; en dessous (nuit, soleil bas), le code ouvert donne la référence elle-même.
 CLIPER, stationnaire (déf. 4) : \(\lambda\,\mu+(1-\lambda)I(t)\) avec \(\lambda_{\mathrm{CLIPER}}=1-\rho(n\Delta t)\) ; cyclostationnaire (déf. 5) : \(\lambda^{\circlearrowleft}\mu(t+n\Delta t)+(1-\lambda^{\circlearrowleft})I(t)\), avec
 $$\lambda^{\circlearrowleft}_{\mathrm{CLIPER}}=\dfrac{[\mu(t+n\Delta t)-\mu(t)]^2+\sigma^2(t)-\rho(t,n\Delta t)\,\sigma(t)\sigma(t+n\Delta t)}{[\mu(t+n\Delta t)-\mu(t)]^2+\sigma^2(t)}$$
-le meilleur poids pour \(\mu(t+n\Delta t)\), la moyenne à l’heure visée, comme dans le code ouvert ; la définition 5 imprimée écrit \(\mu(t)\).
+le meilleur poids pour \(\mu(t+n\Delta t)\), la moyenne à l’heure visée, comme dans le code ouvert ; la définition 5 imprimée écrit \(\mu(t)\). Ramené dans \([0,1]\), c’est le meilleur poids de cet intervalle.
 BLEND (définitions 6 à 8)
 BLEND est une combinaison convexe de la persistance cyclique et de la persistance simple ; \(\lambda\) pondère la persistance simple :
 $$\hat I(t+n\Delta t)=\big(1-\lambda\big)\,I(t-T+n\Delta t)+\lambda\,I(t).$$
 BLEND stationnaire (déf. 6), poids optimal en erreur quadratique moyenne, tiré de l’autocorrélation :
 $$\lambda_{\mathrm{BLEND}}=\frac{\rho(T)-\rho(n\Delta t)+\rho(n\Delta t-T)-1}{2\big(\rho(n\Delta t-T)-1\big)} .$$
-BLEND périodiquement stationnaire (déf. 7) : le poids varie avec la phase et porte les moyennes, variances et corrélations périodiques. Le poids qui donne la plus petite erreur quadratique moyenne est
+BLEND périodiquement stationnaire (déf. 7) : le poids varie avec la phase et porte les moyennes, variances et corrélations périodiques. Quand les deux persistances diffèrent, le poids qui donne la plus petite erreur quadratique moyenne est
 $$\lambda^{\circlearrowleft}_{\mathrm{BLEND}}=\frac{\sigma^2(t+n\Delta t)\,[1-\rho(t+n\Delta t,T)]+\sigma(t)\,\sigma(t+n\Delta t)\,[\rho(t,n\Delta t)-\rho(t,n\Delta t-T)]}{(\mu(t)-\mu(t+n\Delta t))^2+\sigma^2(t)+\sigma^2(t+n\Delta t)-2\,\rho(t,n\Delta t-T)\,\sigma(t)\,\sigma(t+n\Delta t)}.$$
-C’est la forme prouvée avec Lean et calculée par le code ouvert v1.1.1. L’équation (2) de l’article imprimé est écrite autrement : le carré de l’écart des moyennes y figure aussi au numérateur, et les termes y sont répartis sur deux dénominateurs. Les deux donnent la même valeur sous les conditions de la forme simplifiée ci-dessous ; en dehors, utiliser la forme ci-dessus.
+C’est la forme prouvée avec Lean et calculée par le code ouvert v1.1.1. Le code ramène ensuite ce poids dans \([0,1]\), comme le poids stationnaire : c’est alors le meilleur poids de cet intervalle. L’équation (2) de l’article imprimé est écrite autrement : le carré de l’écart des moyennes y figure aussi au numérateur, et les termes y sont répartis sur deux dénominateurs. Les deux donnent la même valeur sous les conditions de la forme simplifiée ci-dessous ; en dehors, utiliser la forme ci-dessus.
 BLEND simplifié (déf. 8), la limite analytique et le résultat central de l’article :
 $$\tilde\lambda^{\circlearrowleft}_{\mathrm{BLEND}}=\tfrac12\big(1+\rho(t,n\Delta t)\big),$$
-un dosage optimal entre la mémoire immédiate et le retour du cycle (remarque 18) : une forte corrélation favorise la persistance à court terme, une corrélation faible ou négative la composante périodique. Il vaut sous trois conditions (remarque 17) : moyennes et variances égales à \(t\) et \(t+n\Delta t\) ; symétrie de la corrélation, \(\rho(t+n\Delta t,T)=\rho(t,n\Delta t-T)\) ; corrélation négligeable aux longs décalages, \(\rho(t,n\Delta t-T)\approx0\) pour \(1\ll n\Delta t\ll T\). Ce poids est toujours compris entre 0 et 1. Sans la troisième condition, il s’écarte du meilleur poids d’au plus \(|r|/(1-r)\), avec \(r=\rho(t,n\Delta t-T)\).
+un dosage optimal entre la mémoire immédiate et le retour du cycle (remarque 18) : une forte corrélation favorise la persistance à court terme, une corrélation faible ou négative la composante périodique. Pour un signal non constant, c’est exactement le meilleur poids sous trois conditions (remarque 17) : moyennes et variances égales à \(t\) et \(t+n\Delta t\) ; symétrie de la corrélation, \(\rho(t+n\Delta t,T)=\rho(t,n\Delta t-T)\) ; pas de corrélation aux longs décalages, \(r=\rho(t,n\Delta t-T)=0\). L’article prend \(r\approx0\) pour \(1\ll n\Delta t\ll T\) : le poids est alors une approximation, à \(|r|/(1-r)\) au plus du meilleur, pour \(r<1\). Il est toujours compris entre 0 et 1.
 Propriétés (annexe D)
-Avec \(\lambda\in[0,1]\), l’opérateur est stable : chaque prévision reste entre les deux valeurs qu’il combine, \(I(t)\) et \(I(t-T+n\Delta t)\) (théorème 11). Il rend un signal constant sans le changer. Quand les deux persistances sont presque égales, le dénominateur du poids s’approche de zéro ; un poids ramené dans \([0,1]\) garde la prévision stable (remarque 16), et c’est le meilleur poids entre 0 et 1. Avec des poids qui se répètent à chaque cycle, la prévision est elle aussi cyclostationnaire, de même période. Sa variance est plus petite que celle de la série : une moyenne pondérée varie moins que les valeurs qu’elle combine.
+Avec \(\lambda\in[0,1]\), l’opérateur est stable : chaque prévision reste entre les deux valeurs qu’il combine, \(I(t)\) et \(I(t-T+n\Delta t)\) (théorème 11). Il rend un signal constant sans le changer. Quand les deux persistances sont presque égales, le dénominateur du poids s’approche de zéro ; un poids ramené dans \([0,1]\) garde la prévision stable (remarque 16), et c’est le meilleur poids entre 0 et 1. Avec des poids qui se répètent à chaque cycle, la prévision est elle aussi cyclostationnaire, de même période. Sa variance ne dépasse jamais la plus grande des variances des deux valeurs qu’elle combine.
 En pratique : le poids par moindres carrés
 Les formules ci-dessus utilisent les vraies moyennes, variances et corrélations, que personne ne connaît exactement. Sur des données, le code ouvert prend un chemin plus court : pour chaque phase du cycle, il regarde les jours passés et garde le poids qui donne la plus petite somme des carrés des erreurs. Pour le jour passé \(j\), on note \(y_j\) la valeur à prévoir, \(r_j\) la dernière mesure et \(c_j\) la valeur un cycle avant la cible :
 $$\hat\lambda=\min\Bigl(1,\;\max\Bigl(0,\;\frac{\sum_j (y_j-c_j)(r_j-c_j)}{\sum_j (r_j-c_j)^2}\Bigr)\Bigr).$$
 Exemple avec deux jours passés. La cible dépassait la valeur de la veille de 40, puis de 60 W/m² ; la dernière mesure la dépassait de 100 W/m² les deux jours. Le poids vaut (40 × 100 + 60 × 100) / (100² + 100²) = 0,5 : moitié dernière mesure, moitié valeur de la veille.
 Une division par phase : pas de corrélation à estimer, pas d’itération, pas de réseau de neurones. Sur les jours passés qui servent au calcul, la prévision ne fait jamais pire que la persistance simple ni que la persistance cyclique ; c’est aussi prouvé avec Lean. Sur des jours nouveaux, il faut la tester, comme dans les tableaux plus bas, où cette version s’appelle « BLEND, un poids par phase (moindres carrés) ». Quand les deux persistances sont égales tous ces jours-là, la nuit par exemple, le poids ne change rien, et le code garde la persistance cyclique. Fonction predict_P_BLEND_LS du code ; pas à pas : exemple guidé.
 Des formules vérifiées avec Lean 4
-Lean est un programme qui contrôle les démonstrations mathématiques ligne par ligne : il n’accepte un énoncé que si chaque étape est justifiée. Les formules de cette page ont été écrites en Lean 4 avec sa bibliothèque mathématique, Mathlib : 32 énoncés, tous acceptés, sans étape laissée de côté. En bref :
-Cas général, pour toute série de variances finies : l’erreur quadratique moyenne est une parabole en \(\lambda\), avec un seul meilleur poids. Ramené dans \([0,1]\), c’est le meilleur poids de cet intervalle ; la prévision ne fait alors jamais pire, en erreur quadratique moyenne, que la persistance simple ni que la persistance cyclique.
-Cas cyclostationnaire et cas stationnaire : les meilleurs poids sont les deux formules ci-dessus.
-Cas simplifié : \(\tfrac12(1+\rho)\) est toujours entre 0 et 1, et c’est le meilleur poids sous les conditions de la remarque 17.
-CLIPER : les poids des définitions 4 et 5. Propriétés : la prévision reste entre ses deux valeurs et garde la période du cycle.
+Lean est un programme qui contrôle les démonstrations mathématiques ligne par ligne : il n’accepte un énoncé que si chaque étape est justifiée. Les formules de cette page ont été écrites en Lean 4 avec sa bibliothèque mathématique, Mathlib : 36 énoncés, tous acceptés, sans étape laissée de côté. En bref :
+Cas général, pour toute série de variances finies : quand les deux persistances diffèrent, l’erreur quadratique moyenne est une parabole en \(\lambda\), avec un seul meilleur poids ; quand elles sont égales, le poids ne change rien. Ramené dans \([0,1]\), le meilleur poids reste le meilleur de cet intervalle ; la prévision ne fait alors jamais pire, en erreur quadratique moyenne, que la persistance simple ni que la persistance cyclique.
+Cas cyclostationnaire et cas stationnaire : les meilleurs poids sont les deux formules ci-dessus, dès que leurs dénominateurs ne sont pas nuls.
+Cas simplifié : \(\tfrac12(1+\rho)\) est toujours entre 0 et 1. C’est exactement le meilleur poids quand \(r=0\) ; sinon, son écart au meilleur poids est borné, comme ci-dessus.
+CLIPER : les poids des définitions 4 et 5, libres ou ramenés dans \([0,1]\). Propriétés : la prévision reste entre ses deux valeurs, sa variance ne dépasse jamais la plus grande des deux, et elle garde la période du cycle.
 Moindres carrés : sur n’importe quelles données passées, le poids ci-dessus donne la plus petite somme des carrés des erreurs parmi les poids entre 0 et 1. Sur ces données, la prévision ne fait donc jamais pire que l’une ou l’autre persistance.
 Lean vérifie les mathématiques, pas les scores : les erreurs mesurées viennent des essais présentés plus bas. Les quatre premiers cas portent sur les vraies moyennes, variances et corrélations ; celui des moindres carrés porte directement sur les données.
-Fichier de preuve (38 ko) · le vérifier soi-même dans l’éditeur Lean en ligne (une à deux minutes) · Lean, c’est quoi ? (en anglais)
+Fichier de preuve (42 ko) · le vérifier soi-même dans l’éditeur Lean en ligne (une à deux minutes) · Lean, c’est quoi ? (en anglais)
 Ce que montre l’article
 L’article étudie des séries synthétiques cyclostationnaires (bootstrap hybride et Monte-Carlo) et l’éclairement à pas de 30 minutes de 68 stations SIAR en Espagne (le réseau agroclimatique espagnol, 2017–2020), à des horizons de 30 minutes à 6 heures. Son message : tenir compte du cycle quotidien améliore la persistance simple, surtout à plusieurs heures, sans modèle de ciel clair et à très faible coût. Des modèles ajustés, comme AR(p) ou un ELM, peuvent faire mieux dans des conditions optimisées. Les sections suivantes donnent des résultats que chacun peut recalculer avec le code ouvert vérifié.
 Essayer dans le navigateur
@@ -2190,13 +2190,13 @@ Climb a level only when its benefit is demonstrated.
 In brief
 BLEND extends persistence (repeat the last measure) to cyclostationary series (series whose statistics repeat with a cycle T, here a day): the forecast is a convex combination (a weighted average, weights between 0 and 1 adding up to 1) of simple persistence I(t) (the latest value) and cyclic persistence I(t−T+nΔt) (the value at the same phase one cycle earlier; n = horizon in steps, Δt = time step), with one weight per phase of the cycle. In its simplified form, the weight of the latest value is \(\tilde\lambda=\tfrac12(1+\rho(t,n\Delta t))\), ρ being the local correlation at that phase (no unit, between −1 and 1; see NICE for how persistence is used as a yardstick).
 It uses the periodic means, variances and covariances. It needs no neural-network training and no clear-sky model, but past observations are needed to estimate the cycle statistics. On a public photovoltaic series, BLEND with the best weight per phase has a lower error than both persistences at every horizon tested, from 1 to 9 hours.
-The formulas of this page are checked with Lean 4, a program that verifies mathematical proofs: 32 statements, all accepted.
+The formulas of this page are checked with Lean 4, a program that verifies mathematical proofs: 36 statements, all accepted.
 Published in Applied Mathematical Modelling 157, 116988 (2026) by C. Voyant, C. Banes, L. Garcia-Gutierrez, G. Notton, M. Despotovic and Z. M. Yaseen; audited MATLAB code v1.1.1, doi:10.5281/zenodo.18812333.
 What does BLEND add?
 The study develops analytical reference forecasts that exploit periodic statistics. The article derives the MSE-optimal weight between simple and cyclic persistence for stationary and periodically stationary processes, and its analytical limit, the closed-form coefficient \(\tilde\lambda=\tfrac12(1+\rho)\), where ρ is the local correlation between the latest value and the value to forecast: a training-free baseline that uses the periodic variance and covariance.
 Error (nRMSE: RMSE divided by the mean of the observations, no unit; lower is better) of four references that need no neural network, on a public photovoltaic series (Palaiseau, France, hourly means, daytime hours). The weights are fitted on the first half of the data and scored on the second half with the audited code v1.1.1. BLEND with the best weight per phase (least squares) stays below both persistences at every horizon; the simplified weight does so one hour ahead only.
 Follow the numerical example
-Cyril Voyant · Published 19 October 2026 · Updated 24 December 2026
+Cyril Voyant · Published 19 October 2026 · Updated 25 December 2026
 BLEND, the cyclostationary persistence operator of Cyril Voyant and co-authors (Applied Mathematical Modelling, 2026, doi:10.1016/j.apm.2026.116988 · BibTeX), is a convex combination of ordinary persistence and cyclic persistence (same phase, previous cycle), giving a reference forecast with weights estimated from historical data for periodically correlated energy series.
 Questions about persistence in solar forecasting
 Why compare a solar forecast with persistence?
@@ -2214,37 +2214,37 @@ Here \(I(t)\) is the series, \(\Delta t\) its time step, \(n\) the horizon in st
 The persistence operators (Definitions 1 to 5)
 Simple persistence P (Def. 1): \(\hat I(t+n\Delta t)=I(t)\).
 Cyclic persistence P⟲ (Def. 2): \(\hat I(t+n\Delta t)=I(t-T+n\Delta t)\), the same phase one cycle earlier.
-Smart persistence (Def. 3): \(\hat I(t+n\Delta t)=\dfrac{I(t)}{I_{\mathrm{ref}}(t)}\,I_{\mathrm{ref}}(t+n\Delta t)\), with a reference such as clear sky.
+Smart persistence (Def. 3): \(\hat I(t+n\Delta t)=\dfrac{I(t)}{I_{\mathrm{ref}}(t)}\,I_{\mathrm{ref}}(t+n\Delta t)\), with a reference such as clear sky. The ratio is used only when the reference is above a set threshold; below it (night, low sun), the open code gives the reference itself.
 CLIPER, stationary (Def. 4): \(\lambda\,\mu+(1-\lambda)I(t)\) with \(\lambda_{\mathrm{CLIPER}}=1-\rho(n\Delta t)\); cyclostationary (Def. 5): \(\lambda^{\circlearrowleft}\mu(t+n\Delta t)+(1-\lambda^{\circlearrowleft})I(t)\), with
 $$\lambda^{\circlearrowleft}_{\mathrm{CLIPER}}=\dfrac{[\mu(t+n\Delta t)-\mu(t)]^2+\sigma^2(t)-\rho(t,n\Delta t)\,\sigma(t)\sigma(t+n\Delta t)}{[\mu(t+n\Delta t)-\mu(t)]^2+\sigma^2(t)}$$
-the best weight for \(\mu(t+n\Delta t)\), the mean at the target time, as in the open code; the printed Definition 5 writes \(\mu(t)\).
+the best weight for \(\mu(t+n\Delta t)\), the mean at the target time, as in the open code; the printed Definition 5 writes \(\mu(t)\). Cut to \([0,1]\), it is the best weight of that interval.
 BLEND (Definitions 6 to 8)
 BLEND is a convex combination of cyclic and simple persistence; \(\lambda\) weights simple persistence:
 $$\hat I(t+n\Delta t)=\big(1-\lambda\big)\,I(t-T+n\Delta t)+\lambda\,I(t).$$
 Stationary BLEND (Def. 6), MSE-optimal weight from the autocorrelation:
 $$\lambda_{\mathrm{BLEND}}=\frac{\rho(T)-\rho(n\Delta t)+\rho(n\Delta t-T)-1}{2\big(\rho(n\Delta t-T)-1\big)} .$$
-Periodically stationary BLEND (Def. 7): the weight varies with the phase and carries the periodic means, variances and correlations. The weight that gives the smallest mean squared error is
+Periodically stationary BLEND (Def. 7): the weight varies with the phase and carries the periodic means, variances and correlations. When the two persistences differ, the weight that gives the smallest mean squared error is
 $$\lambda^{\circlearrowleft}_{\mathrm{BLEND}}=\frac{\sigma^2(t+n\Delta t)\,[1-\rho(t+n\Delta t,T)]+\sigma(t)\,\sigma(t+n\Delta t)\,[\rho(t,n\Delta t)-\rho(t,n\Delta t-T)]}{(\mu(t)-\mu(t+n\Delta t))^2+\sigma^2(t)+\sigma^2(t+n\Delta t)-2\,\rho(t,n\Delta t-T)\,\sigma(t)\,\sigma(t+n\Delta t)}.$$
-This is the form proved with Lean and computed by the open code v1.1.1. Equation (2) of the printed article is written differently: the squared difference of the means also appears in the numerator, and the terms are split over two denominators. Both give the same value under the conditions of the simplified form below; outside them, use the form above.
+This is the form proved with Lean and computed by the open code v1.1.1. The code then cuts this weight to \([0,1]\), as it does the stationary weight: it is then the best weight of that interval. Equation (2) of the printed article is written differently: the squared difference of the means also appears in the numerator, and the terms are split over two denominators. Both give the same value under the conditions of the simplified form below; outside them, use the form above.
 Simplified BLEND (Def. 8), the analytical limit and the central result of the article:
 $$\tilde\lambda^{\circlearrowleft}_{\mathrm{BLEND}}=\tfrac12\big(1+\rho(t,n\Delta t)\big),$$
-an optimal shrinkage between instantaneous memory and phase-aligned recurrence (Remark 18): high correlation favors short-term persistence, low or negative correlation the periodic component. It holds under three conditions (Remark 17): equal means and variances at \(t\) and \(t+n\Delta t\); correlation symmetry \(\rho(t+n\Delta t,T)=\rho(t,n\Delta t-T)\); negligible long-lag correlation, \(\rho(t,n\Delta t-T)\approx0\) for \(1\ll n\Delta t\ll T\). This weight is always between 0 and 1. Without the third condition, its distance to the best weight is at most \(|r|/(1-r)\), with \(r=\rho(t,n\Delta t-T)\).
+an optimal shrinkage between instantaneous memory and phase-aligned recurrence (Remark 18): high correlation favors short-term persistence, low or negative correlation the periodic component. For a signal that is not constant, it is exactly the best weight under three conditions (Remark 17): equal means and variances at \(t\) and \(t+n\Delta t\); correlation symmetry \(\rho(t+n\Delta t,T)=\rho(t,n\Delta t-T)\); no long-lag correlation, \(r=\rho(t,n\Delta t-T)=0\). The article takes \(r\approx0\) for \(1\ll n\Delta t\ll T\): the weight is then an approximation, at most \(|r|/(1-r)\) away from the best one, for \(r<1\). It is always between 0 and 1.
 Properties (Appendix D)
-With \(\lambda\in[0,1]\) the operator is stable: each forecast lies between the two values it combines, \(I(t)\) and \(I(t-T+n\Delta t)\) (Theorem 11). It returns a constant signal unchanged. When the two persistences are nearly equal, the denominator of the weight approaches zero; a weight cut to \([0,1]\) keeps the forecast stable (Remark 16), and it is the best weight between 0 and 1. With weights that repeat at every cycle, the forecast is cyclostationary too, with the same period. Its variance is smaller than that of the series: a weighted average varies less than the values it combines.
+With \(\lambda\in[0,1]\) the operator is stable: each forecast lies between the two values it combines, \(I(t)\) and \(I(t-T+n\Delta t)\) (Theorem 11). It returns a constant signal unchanged. When the two persistences are nearly equal, the denominator of the weight approaches zero; a weight cut to \([0,1]\) keeps the forecast stable (Remark 16), and it is the best weight between 0 and 1. With weights that repeat at every cycle, the forecast is cyclostationary too, with the same period. Its variance is never above the larger of the variances of the two values it combines.
 In practice: the least-squares weight
 The formulas above use the true means, variances and correlations, which nobody knows exactly. On data, the open code takes a shorter way: for each phase of the cycle, it looks at the past days and keeps the weight that gives the smallest sum of squared errors. For past day \(j\), let \(y_j\) be the value to forecast, \(r_j\) the latest value and \(c_j\) the value one cycle before the target:
 $$\hat\lambda=\min\Bigl(1,\;\max\Bigl(0,\;\frac{\sum_j (y_j-c_j)(r_j-c_j)}{\sum_j (r_j-c_j)^2}\Bigr)\Bigr).$$
 Example with two past days. The target was 40, then 60 W/m² above the value of the day before; the latest value was 100 W/m² above it on both days. The weight is (40 × 100 + 60 × 100) / (100² + 100²) = 0.5: half of the latest value, half of the value of the day before.
 One division per phase: no correlation to estimate, no iteration, no neural network. On the past days used for the calculation, the forecast is never worse than simple persistence nor than cyclic persistence; this is proved with Lean too. On new days it has to be tested, as in the tables below, where this version is called “BLEND, weight per phase (least squares)”. When the two persistences are equal on all these days, at night for instance, the weight does not matter, and the code keeps cyclic persistence. Function predict_P_BLEND_LS of the code; step by step: worked example.
 The formulas are checked with Lean 4
-Lean is a program that verifies mathematical proofs line by line: it accepts a statement only when every step is justified. The formulas of this page were written in Lean 4 with its mathematical library, Mathlib: 32 statements, all accepted, with no step left unproved. In short:
-General case, for any series with finite variances: the mean squared error is a parabola in \(\lambda\), with a single best weight. Cut to \([0,1]\), it is the best weight of that interval, and the forecast is then never worse, in mean squared error, than simple persistence nor than cyclic persistence.
-Cyclostationary and stationary cases: the best weights are the two formulas above.
-Simplified case: \(\tfrac12(1+\rho)\) is always between 0 and 1, and it is the best weight under the conditions of Remark 17.
-CLIPER: the weights of Definitions 4 and 5. Properties: the forecast stays between its two values and keeps the period of the cycle.
+Lean is a program that verifies mathematical proofs line by line: it accepts a statement only when every step is justified. The formulas of this page were written in Lean 4 with its mathematical library, Mathlib: 36 statements, all accepted, with no step left unproved. In short:
+General case, for any series with finite variances: when the two persistences differ, the mean squared error is a parabola in \(\lambda\), with a single best weight; when they are equal, the weight does not matter. Cut to \([0,1]\), the best weight stays the best of that interval, and the forecast is then never worse, in mean squared error, than simple persistence nor than cyclic persistence.
+Cyclostationary and stationary cases: the best weights are the two formulas above, as soon as their denominators are not zero.
+Simplified case: \(\tfrac12(1+\rho)\) is always between 0 and 1. It is exactly the best weight when \(r=0\); otherwise its distance to the best weight is bounded, as above.
+CLIPER: the weights of Definitions 4 and 5, free or cut to \([0,1]\). Properties: the forecast stays between its two values, never has a variance above the larger of the two, and keeps the period of the cycle.
 Least squares: on any past data, the weight above gives the smallest sum of squared errors among the weights between 0 and 1. The forecast is then never worse, on these data, than either persistence.
 Lean checks the mathematics, not the scores: the errors measured on data come from the tests below. The first four cases use the true means, variances and correlations; the least-squares case holds for the data themselves.
-Proof file (38 kB) · check it yourself in the online Lean editor (one to two minutes) · what Lean is
+Proof file (42 kB) · check it yourself in the online Lean editor (one to two minutes) · what Lean is
 What the article shows
 The article studies synthetic cyclostationary series (hybrid bootstrap and Monte Carlo) and 30-minute irradiation from 68 SIAR stations in Spain (the Spanish agroclimatic network, 2017–2020), at horizons from 30 minutes to 6 hours. Its message: taking the daily cycle into account improves on simple persistence, above all several hours ahead, without a clear-sky model and at a very low cost. Fitted models such as AR(p) or extreme learning machines can do better under optimized conditions. The next sections give results that anybody can compute again with the audited open code.
 Try it in your browser
@@ -2781,7 +2781,7 @@ Data: HelioClim-3 global horizontal irradiance (Heliosat-2 method, Meteosat imag
 Field: each hour is interpolated on a 32 × 32 grid; the 722 cells inside the convex hull of the points are scored.
 Split: 2005 for training, 2006 for testing.
 Inputs and outputs: every model reads the 24 past hourly values of what it forecasts, with no calendar or exogenous input, and forecasts the next 24 hours at once.
-Scoring: only where the cell's own solar elevation exceeds 5°; errors pooled over all scored cells; nRMSE divided by the mean scored test observation, 407.9 W/m².
+Scoring: only where the cell's own solar elevation exceeds 5°; errors pooled over all scored cells; nRMSE is the RMSE divided by the mean scored test observation, 407.9 W/m².
 Other scores: the NICE family against persistence and the γ-index with its pass rate (GPR, gamma pass rate: the share of points within tolerance, in %).
 The theory
 Every model forecasts the next 24 hourly values of a cell from 24 past hourly values; only what it reads changes: its own cell, a \(k\times k\) patch, the whole field, or a compressed field.
@@ -2826,7 +2826,7 @@ Persistence (last hour) | 0.998 | 0.320 | 0.396 | 0 | 19.8%
 Error against stored parameters (log scale). Lower and further left is better: the per-cell ELM is the lowest point, and reading the whole field moves models right (more parameters) without moving them down. PDF
 The per-cell ELM stores about a thousandth of the parameters of the whole-field ELM (100.4k against 100.7M) and has the lowest pooled error. None of the seven compression methods (Radon transform, DCT, wavelet, PCA, random projection, subsampling, autoencoder) reaches it, and neither do the U-Net and the LSTM reading the whole field. Enlarging the input from one cell to a 3 × 3 patch does not help either (0.3087 against 0.3077 for a single cell).
 Worked example: what 0.308 means in W/m²
-The nRMSE is divided by the mean scored observation of the test year, 407.9 W/m². An nRMSE of 0.308 is therefore an RMSE of about 0.308 × 407.9 ≈ 126 W/m²; the whole-field ELM, at 0.355, is about 145 W/m². The per-cell model is about 19 W/m² better, with a thousand times fewer stored parameters.
+nRMSE is the RMSE divided by the mean scored observation of the test year, 407.9 W/m². An nRMSE of 0.308 is therefore an RMSE of about 0.308 × 407.9 ≈ 126 W/m²; the whole-field ELM, at 0.355, is about 145 W/m². The per-cell model is about 19 W/m² better, with a thousand times fewer stored parameters.
 Repeating the last hour pools badly over 24 horizons (0.998): it is good one hour ahead but wrong for most of the next day. The 24-hour persistence (same hour yesterday) is the honest daily reference, and BLEND is a convex combination of the two.
 How to read it
 On this region and this record, the hourly history of the cell itself carries most of the information an hour-by-hour forecast of the next day can use; the rest of the map adds parameters faster than it removes error. This is one region, one satellite product and one two-year split: a benchmark result, not a general law. Intra-hour nowcasting driven by cloud motion can behave differently.
@@ -2920,7 +2920,7 @@ Données : éclairement global horizontal HelioClim-3 (méthode Heliosat-2, imag
 Champ : chaque heure est interpolée sur une grille 32 × 32 ; les 722 mailles situées dans l’enveloppe convexe des points sont évaluées.
 Découpage : 2005 pour l’apprentissage, 2006 pour le test.
 Entrées et sorties : chaque modèle lit les 24 valeurs horaires passées de ce qu’il prévoit, sans calendrier ni entrée exogène, et prévoit les 24 heures suivantes d’un seul coup.
-Évaluation : seulement quand le Soleil est à plus de 5° au-dessus de l’horizon de la maille ; erreurs cumulées sur toutes les mailles évaluées ; nRMSE divisée par la moyenne des observations de test évaluées, 407,9 W/m².
+Évaluation : seulement quand le Soleil est à plus de 5° au-dessus de l’horizon de la maille ; erreurs cumulées sur toutes les mailles évaluées ; la nRMSE est la RMSE divisée par la moyenne des observations de test évaluées, 407,9 W/m².
 Autres scores : la famille NICE face à la persistance et l’indice γ avec son taux de passage (GPR, gamma pass rate : la part des points dans la tolérance, en %).
 La théorie
 Chaque modèle prévoit les 24 prochaines valeurs horaires d’une maille à partir de 24 valeurs horaires passées ; seul change ce qu’il lit : sa propre maille, un voisinage \(k\times k\), tout le champ ou un champ compressé.
@@ -2965,7 +2965,7 @@ Persistance (dernière heure) | 0,998 | 0,320 | 0,396 | 0 | 19,8 %
 Erreur selon les paramètres stockés (échelle logarithmique). Plus bas et plus à gauche, c’est mieux : l’ELM par maille est le point le plus bas, et lire tout le champ déplace les modèles vers la droite (plus de paramètres) sans les faire descendre. PDF
 L’ELM par maille stocke environ mille fois moins de paramètres que l’ELM sur champ entier (100,4 k contre 100,7 M) et a l’erreur cumulée la plus faible. Aucune des sept méthodes de compression (transformée de Radon, DCT, ondelettes, ACP, projection aléatoire, sous-échantillonnage, autoencodeur) ne l’atteint, pas plus que le U-Net et le LSTM lisant tout le champ. Agrandir l’entrée d’une maille à un voisinage 3 × 3 n’aide pas non plus (0,3087 contre 0,3077 pour une seule maille).
 Exemple guidé : ce que 0,308 veut dire en W/m²
-La nRMSE est divisée par la moyenne des observations évaluées de l’année de test, 407,9 W/m². Une nRMSE de 0,308 correspond donc à une RMSE d’environ 0,308 × 407,9 ≈ 126 W/m² ; l’ELM sur champ entier, à 0,355, correspond à environ 145 W/m². Le modèle par maille gagne environ 19 W/m², avec mille fois moins de paramètres stockés.
+La nRMSE est la RMSE divisée par la moyenne des observations évaluées de l’année de test, 407,9 W/m². Une nRMSE de 0,308 correspond donc à une RMSE d’environ 0,308 × 407,9 ≈ 126 W/m² ; l’ELM sur champ entier, à 0,355, correspond à environ 145 W/m². Le modèle par maille gagne environ 19 W/m², avec mille fois moins de paramètres stockés.
 Répéter la dernière heure donne un mauvais score cumulé sur 24 horizons (0,998) : c’est bon une heure à l’avance, mais faux pour la plus grande partie du lendemain. La persistance 24 heures (même heure la veille) est la référence journalière honnête, et BLEND est une combinaison convexe des deux.
 Comment lire ce résultat
 Sur cette région et ces deux années, l’historique horaire de la maille elle-même porte l’essentiel de ce qu’une prévision heure par heure du lendemain peut exploiter ; le reste de la carte ajoute des paramètres plus vite qu’il ne retire d’erreur. C’est une région, un produit satellite et un découpage sur deux ans : un résultat de banc d’essai, pas une loi générale. La prévision à moins d’une heure, guidée par le mouvement des nuages, peut se comporter autrement.
@@ -3191,15 +3191,15 @@ moyenne et écart type de \(I_{\mathrm{clr}}\)
 fraction diffuse qui reste sous d’épais nuages, \(d=I_{\mathrm{diff}}/I\) (éq. 11) ; l’article fixe \(d=0{,}2\)
 \(\epsilon=I-I_{\mathrm{clr}}\)
 le résidu, ce que la course du soleil n’explique pas
-\(n,\ T\)
-décalage de l’horizon, en pas de temps ; nombre de pas dans une période (24 pour des données horaires)
+\(n,\ N,\ T\)
+horizon, en pas de temps ; nombre de mesures de la série (l’article écrit \(n\) pour les deux) ; nombre de pas de temps dans une période (24 pour des données horaires)
 sCV : une échelle fixée sur le ciel alterné (éq. 4 à 10)
-On écrit \(\mathrm{sCV}=\alpha\sqrt{E[(I-I_{\mathrm{clr}})^2]}\) et l’on choisit \(\alpha\) pour que sCV = 1 dans le cas de référence très variable : un ciel qui alterne, à probabilité égale, entre ciel clair et plancher diffus \(d\,I_{\mathrm{clr}}\). Alors \(\tfrac1n\sum(I-I_{\mathrm{clr}})^2=\tfrac{(d-1)^2}{2}(\sigma_{\mathrm{clr}}^2+\mu_{\mathrm{clr}}^2)\) (6), donc \(\alpha=\sqrt2/\big(|d-1|\sqrt{\sigma_{\mathrm{clr}}^2+\mu_{\mathrm{clr}}^2}\big)\) (8) et
-$$\mathrm{sCV}=\frac{\sqrt2}{|d-1|}\;\frac{\sqrt{\tfrac1n\sum_{i=1}^{n}\big(I(t_i)-I_{\mathrm{clr}}(t_i)\big)^2}}{\sqrt{\sigma_{\mathrm{clr}}^2+\mu_{\mathrm{clr}}^2}},$$
+On écrit \(\mathrm{sCV}=\alpha\sqrt{E[(I-I_{\mathrm{clr}})^2]}\) et l’on choisit \(\alpha\) pour que sCV = 1 dans le cas de référence très variable : un ciel qui alterne, à probabilité égale, entre ciel clair et plancher diffus \(d\,I_{\mathrm{clr}}\). Alors \(\tfrac1N\sum(I-I_{\mathrm{clr}})^2=\tfrac{(d-1)^2}{2}(\sigma_{\mathrm{clr}}^2+\mu_{\mathrm{clr}}^2)\) (6), donc \(\alpha=\sqrt2/\big(|d-1|\sqrt{\sigma_{\mathrm{clr}}^2+\mu_{\mathrm{clr}}^2}\big)\) (8) et
+$$\mathrm{sCV}=\frac{\sqrt2}{|d-1|}\;\frac{\sqrt{\tfrac1N\sum_{i=1}^{N}\big(I(t_i)-I_{\mathrm{clr}}(t_i)\big)^2}}{\sqrt{\sigma_{\mathrm{clr}}^2+\mu_{\mathrm{clr}}^2}},$$
 $$d\in[0,1[\ \ (10).$$
 Le numérateur est la RMSE du modèle de ciel clair pris comme prévision. sCV est minimal (0) par ciel clair, contrairement au CV classique, maximal quand la mesure s’écarte le plus de sa moyenne. Les périodes de nuages épais et constants (\(I=d\,I_{\mathrm{clr}}\)) comptent comme très variables alors que rien ne change ; l’article note que ces cas sont rares et négligeables sur une année au moins. Avec \(d\) entre 0,1 et 0,3, sCV change de moins de 15 % : la valeur fixe \(d=0{,}2\) est une base cohérente pour comparer des sites.
 F : la prévisibilité à un horizon donné (éq. 12 et 13)
-Avec \(\rho(i)=\mathrm{Cov}\big(\epsilon(t),\epsilon(t-i\Delta t)\big)/\sigma(\epsilon)^2\) (12) et \(\rho_{\max}\) le maximum de l’autocorrélation absolue aux décalages \(i\in[n,T/2]\) :
+Avec \(\rho(i)=\mathrm{Cov}\big(\epsilon(t),\epsilon(t-i\Delta t)\big)/\sigma(\epsilon)^2\) (12) et \(\rho_{\max}\) le maximum de l’autocorrélation absolue aux décalages \(i\in[n,T/2]\), avec \(T/2\) arrondi à l’entier inférieur :
 $$F=(1-\mathrm{sCV})+\rho_{\max}\,\mathrm{sCV}=1+\mathrm{sCV}\,\big(\rho_{\max}-1\big)\ \ (13).$$
 F est borné dans \([1-\mathrm{sCV},\,1]\) : \(1-\mathrm{sCV}\) quand les résidus n’ont aucune mémoire (\(\rho_{\max}=0\)), 1 quand ils sont parfaitement corrélés, quelle que soit la variabilité. sCV ne dépend pas de l’horizon ; F en dépend.
 Hypothèses et validité
@@ -3283,15 +3283,15 @@ mean and standard deviation of \(I_{\mathrm{clr}}\)
 diffuse fraction left under thick cloud, \(d=I_{\mathrm{diff}}/I\) (Eq. 11); the article fixes \(d=0.2\)
 \(\epsilon=I-I_{\mathrm{clr}}\)
 the residual the sun's course does not explain
-\(n,\ T\)
-lag horizon in time steps; number of steps in one period (24 for hourly data)
+\(n,\ N,\ T\)
+horizon, in time steps; number of measurements in the series (the article writes \(n\) for both); number of time steps in one period (24 for hourly data)
 sCV: normalization on the alternating sky (Eqs. 4 to 10)
-Write \(\mathrm{sCV}=\alpha\sqrt{E[(I-I_{\mathrm{clr}})^2]}\) and choose \(\alpha\) so that sCV = 1 for the reference case of high variability: a sky that alternates, with equal probability, between clear sky and the diffuse floor \(d\,I_{\mathrm{clr}}\). Then \(\tfrac1n\sum(I-I_{\mathrm{clr}})^2=\tfrac{(d-1)^2}{2}(\sigma_{\mathrm{clr}}^2+\mu_{\mathrm{clr}}^2)\) (6), hence \(\alpha=\sqrt2/\big(|d-1|\sqrt{\sigma_{\mathrm{clr}}^2+\mu_{\mathrm{clr}}^2}\big)\) (8) and
-$$\mathrm{sCV}=\frac{\sqrt2}{|d-1|}\;\frac{\sqrt{\tfrac1n\sum_{i=1}^{n}\big(I(t_i)-I_{\mathrm{clr}}(t_i)\big)^2}}{\sqrt{\sigma_{\mathrm{clr}}^2+\mu_{\mathrm{clr}}^2}},$$
+Write \(\mathrm{sCV}=\alpha\sqrt{E[(I-I_{\mathrm{clr}})^2]}\) and choose \(\alpha\) so that sCV = 1 for the reference case of high variability: a sky that alternates, with equal probability, between clear sky and the diffuse floor \(d\,I_{\mathrm{clr}}\). Then \(\tfrac1N\sum(I-I_{\mathrm{clr}})^2=\tfrac{(d-1)^2}{2}(\sigma_{\mathrm{clr}}^2+\mu_{\mathrm{clr}}^2)\) (6), hence \(\alpha=\sqrt2/\big(|d-1|\sqrt{\sigma_{\mathrm{clr}}^2+\mu_{\mathrm{clr}}^2}\big)\) (8) and
+$$\mathrm{sCV}=\frac{\sqrt2}{|d-1|}\;\frac{\sqrt{\tfrac1N\sum_{i=1}^{N}\big(I(t_i)-I_{\mathrm{clr}}(t_i)\big)^2}}{\sqrt{\sigma_{\mathrm{clr}}^2+\mu_{\mathrm{clr}}^2}},$$
 $$d\in[0,1[\ \ (10).$$
 The numerator is the RMSE of the clear-sky model used as a predictor. sCV is minimal (0) under clear sky, unlike the classical CV, which is maximal when the measure deviates most from its mean. Periods of constant thick cloud (\(I=d\,I_{\mathrm{clr}}\)) are counted as highly variable although nothing changes; the article notes these cases are rare and negligible over at least a year. With \(d\) between 0.1 and 0.3, sCV changes by less than 15%: the fixed \(d=0.2\) is a consistent basis for comparing sites.
 F: forecastability at a horizon (Eqs. 12 and 13)
-With \(\rho(i)=\mathrm{Cov}\big(\epsilon(t),\epsilon(t-i\Delta t)\big)/\sigma(\epsilon)^2\) (12) and \(\rho_{\max}\) the maximum of the absolute autocorrelation over the lags \(i\in[n,T/2]\):
+With \(\rho(i)=\mathrm{Cov}\big(\epsilon(t),\epsilon(t-i\Delta t)\big)/\sigma(\epsilon)^2\) (12) and \(\rho_{\max}\) the maximum of the absolute autocorrelation over the lags \(i\in[n,T/2]\), with \(T/2\) rounded down:
 $$F=(1-\mathrm{sCV})+\rho_{\max}\,\mathrm{sCV}=1+\mathrm{sCV}\,\big(\rho_{\max}-1\big)\ \ (13).$$
 F is bounded within \([1-\mathrm{sCV},\,1]\): \(1-\mathrm{sCV}\) when the residuals have no memory (\(\rho_{\max}=0\)), 1 when they are perfectly correlated, whatever the variability. sCV does not depend on the horizon; F does.
 Assumptions and validity
@@ -4764,14 +4764,14 @@ Références de persistance et BLEND · Exemple guidé BLEND · Exemple guidé A
 URL: https://cyrilvoyant.github.io/tools/lql-equiv.html
 Title: LQL-Equiv: free EQD2, BED, NTCP and TCP calculator
 Language: en
-Description: Free browser calculator for EQD2, BED, NTCP, TCP and cancer risk under the LQL model. Validated on 4,438 schedules. Research and education only.
+Description: Free calculator for EQD2, BED, NTCP, TCP and cancer risk (LQL model). Compared with the 2014 MATLAB software on 4,438 schedules. Research and education only.
 
 LQL-Equiv: free online EQD2, BED, NTCP and TCP calculator for radiotherapy
 In brief
 LQL-Equiv computes biologically effective doses (BED: the biological effect of a fractionation schedule, in Gy, the gray, unit of absorbed dose), equivalent doses (EQD2: the dose in 2 Gy fractions that would have the same effect, in Gy), NTCP (normal-tissue complication probability) and TCP (tumour control probability), both between 0 and 1, under the linear-quadratic-linear model (LQL: the dose-effect curve is a parabola, then a straight line at high dose per fraction), for 34 organs at risk and 20 tumour sites, in the browser.
 Version 3.0 reproduces the 2014 MATLAB software on 4,438 treatment schedules: 69,125 of 69,131 values agree.
 C. Voyant and D. Julian, SoftwareX 36, 103085 (2026), doi:10.1016/j.softx.2026.103085; for research and teaching only, not a medical device.
-Cyril Voyant · Updated 1 November 2026
+Cyril Voyant · Updated 25 December 2026
 Open the calculator
 Free, no installation. Runs entirely in your browser: nothing you enter leaves the page.
 Biologically equivalent doses in radiotherapy, under the linear-quadratic-linear model. LQL-Equiv computes the biologically effective dose (BED), the equivalent dose in a reference fractionation (EQD2 and others), the normal-tissue complication probability (NTCP), the tumour control probability (TCP) and the radiation-induced cancer risk. It handles successive treatment courses separated by gaps, two fractions a day, accelerated proliferation and overall treatment time.
@@ -4881,14 +4881,14 @@ Author | Cyril Voyant (Mines Paris – PSL, O.I.E.) · ORCID · www.cyrilvoyant.
 URL: https://cyrilvoyant.github.io/tools/lql-equiv-fr.html
 Title: LQL-Equiv : calculateur gratuit EQD2, BED, NTCP et TCP
 Language: fr
-Description: Calculateur gratuit d’EQD2, BED, NTCP, TCP et risque de cancer avec le modèle LQL, dans le navigateur. Validé sur 4 438 schémas. Recherche et enseignement.
+Description: Calculateur gratuit d’EQD2, BED, NTCP, TCP et risque de cancer (modèle LQL). Comparé au logiciel MATLAB de 2014 sur 4 438 schémas. Recherche et enseignement.
 
 LQL-Equiv : calculateur en ligne gratuit d’EQD2, BED, NTCP et TCP
 En bref
 LQL-Equiv calcule les doses biologiquement efficaces (BED : l’effet biologique d’un schéma de fractionnement, en Gy, le gray, unité de dose absorbée), les doses équivalentes (EQD2 : la dose en fractions de 2 Gy qui aurait le même effet, en Gy), la NTCP (probabilité de complication des tissus sains) et la TCP (probabilité de contrôle tumoral), toutes deux entre 0 et 1, avec le modèle linéaire-quadratique-linéaire (LQL : la courbe dose-effet est une parabole, puis une droite à forte dose par fraction), pour 34 organes à risque et 20 localisations tumorales, dans le navigateur.
 La version 3.0 reproduit le logiciel MATLAB de 2014 sur 4 438 schémas de traitement : 69 125 valeurs sur 69 131 concordent.
 C. Voyant et D. Julian, SoftwareX 36, 103085 (2026), doi:10.1016/j.softx.2026.103085 ; pour la recherche et l’enseignement seulement, pas un dispositif médical.
-Cyril Voyant · Mis à jour le 24 décembre 2026
+Cyril Voyant · Mis à jour le 25 décembre 2026
 Ouvrir le calculateur
 Gratuit, sans installation. Tout se passe dans votre navigateur : rien de ce qui est saisi ne quitte la page.
 Doses biologiquement équivalentes en radiothérapie, avec le modèle linéaire-quadratique-linéaire. LQL-Equiv calcule la dose biologiquement efficace (BED), la dose équivalente dans un fractionnement de référence (EQD2 et autres), la probabilité de complication des tissus sains (NTCP), la probabilité de contrôle tumoral (TCP) et le risque de cancer radio-induit. Il traite les traitements successifs séparés par des interruptions, deux fractions par jour, la prolifération accélérée et la durée totale du traitement.
@@ -5096,9 +5096,9 @@ Description: Simulateur Monte Carlo de la consommation électrique des tunnels r
 Tunnel Load Simulator : consommation électrique des tunnels routiers, application web Monte Carlo
 En bref
 Le Tunnel Load Simulator génère la consommation électrique d’un tunnel routier à partir de sa géométrie, de son trafic, de son éclairage et de sa ventilation, avec des épisodes aléatoires de pollution et d’accident.
-Une année au pas de 10 minutes se simule en environ 150 ms ; des tirages Monte Carlo (la même simulation répétée avec des aléas différents) donnent les médianes et les enveloppes P10–P90 de l’énergie (kWh), de la puissance de pointe (kW) et du facteur de charge (puissance moyenne sur puissance de pointe, entre 0 et 1, sans unité ; définition de P10–P90).
+Une année au pas de 10 minutes se simule en environ 150 ms ; des tirages Monte Carlo (la même simulation répétée avec des aléas différents) donnent les médianes et les enveloppes P10–P90 (entre ces deux bornes se trouvent les 80 % centraux des valeurs simulées) de l’énergie (kWh), de la puissance de pointe (kW) et du facteur de charge (puissance moyenne sur puissance de pointe, entre 0 et 1, sans unité ; définition de P10–P90).
 H. El-Houari et C. Voyant, SoftwareX 35, 102946 (2026), doi:10.1016/j.softx.2026.102946 ; un générateur de premier ordre, à calibrer sur des mesures avant tout usage d’ingénierie.
-Cyril Voyant · Mis à jour le 24 décembre 2026
+Cyril Voyant · Mis à jour le 25 décembre 2026
 Ouvrir le simulateur
 Hébergement gratuit : l’application peut mettre environ une minute à se réveiller lors de la première visite (interface en anglais).
 Le récit de recherche : Simuler ce que l’on ne peut pas encore mesurer : la consommation électrique des tunnels routiers.

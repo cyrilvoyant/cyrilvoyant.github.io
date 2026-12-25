@@ -270,7 +270,7 @@
   {
    "term": "\\(\\mu_{\\mathrm{clr}},\\ \\sigma_{\\mathrm{clr}}\\)",
    "meaning": {
-    "fr": "moyenne et écart type de \\(I_{\\mathrm{clr}}\\) ; \\(n\\) est le nombre de valeurs de la série.",
+    "fr": "moyenne et écart type de \\(I_{\\mathrm{clr}}\\) ; \\(N\\) est le nombre de valeurs de la série.",
     "en": null
    }
   },

@@ -59,7 +59,7 @@ Modelling at the core, the human at the centre, AI as a tool at the periphery. U
 
 ## Tools
 
-- [LQL-Equiv: free online EQD2, BED, NTCP and TCP calculator for radiotherapy](https://cyrilvoyant.github.io/tools/lql-equiv.html): Free browser calculator for EQD2, BED, NTCP, TCP and cancer risk under the LQL model. Validated on 4,438 schedules. Research and education only.
+- [LQL-Equiv: free online EQD2, BED, NTCP and TCP calculator for radiotherapy](https://cyrilvoyant.github.io/tools/lql-equiv.html): Free calculator for EQD2, BED, NTCP, TCP and cancer risk (LQL model). Compared with the 2014 MATLAB software on 4,438 schedules. Research and education only.
 - [Tunnel Load Simulator : consommation électrique des tunnels routiers, application web Monte Carlo](https://cyrilvoyant.github.io/tools/tunnel-load-simulator-fr.html): Simulateur Monte Carlo de la consommation électrique des tunnels routiers : trafic, ventilation, éclairage, aléas, enveloppes P10–P90, export CSV.
 - [Tunnel Load Simulator: electricity demand of road tunnels, Monte Carlo web app](https://cyrilvoyant.github.io/tools/tunnel-load-simulator.html): Monte Carlo electricity demand of road tunnels: traffic, ventilation, lighting, random events, P10–P90 envelopes, CSV export. Free web app.
 
@@ -89,7 +89,7 @@ Modelling at the core, the human at the centre, AI as a tool at the periphery. U
 - [Prévoir la ressource solaire intermittente : un cours](https://cyrilvoyant.github.io/teaching/solar-forecasting-course-fr.html): Cours de Cyril Voyant (Mines Paris – PSL) : rayonnement solaire, indice de ciel clair, modèles AR, métriques NICE, ELM, apprentissage en ligne, IA frugale.
 - [Persistance stochastique et prévision solaire : un exemple](https://cyrilvoyant.github.io/teaching/stochastic-persistence-worked-example-fr.html): La persistance stochastique additive et multiplicative, expliquée avec trois observations : équations de la source et limites pratiques.
 - [Calculateurs vérifiés face aux codes de référence](https://cyrilvoyant.github.io/tools/js-tests-fr.html): Les calculateurs JavaScript de cyrilvoyant.github.io (dose LQ/LQL, protocole thyroïde, NICE, BLEND, sCV et F, ARTU) comparés aux codes de référence.
-- [LQL-Equiv : calculateur en ligne gratuit d’EQD2, BED, NTCP et TCP](https://cyrilvoyant.github.io/tools/lql-equiv-fr.html): Calculateur gratuit d’EQD2, BED, NTCP, TCP et risque de cancer avec le modèle LQL, dans le navigateur. Validé sur 4 438 schémas. Recherche et enseignement.
+- [LQL-Equiv : calculateur en ligne gratuit d’EQD2, BED, NTCP et TCP](https://cyrilvoyant.github.io/tools/lql-equiv-fr.html): Calculateur gratuit d’EQD2, BED, NTCP, TCP et risque de cancer (modèle LQL). Comparé au logiciel MATLAB de 2014 sur 4 438 schémas. Recherche et enseignement.
 - [WebSemantic : des codes qui demandent avant de calculer](https://cyrilvoyant.github.io/tools/websemantic-fr.html): Quand un modèle de langage devine les données manquantes, le résultat change jusqu’à un facteur 2,6. WebSemantic vérifie chaque entrée et demande. Gratuit.
 - [L’excellence scientifique en 2026 : publier ne suffit plus](https://cyrilvoyant.github.io/talks/research-excellence-fr.html): Conférence et préprint SSRN de Cyril Voyant : le cadre RTVACOS, où rigueur, transparence, visibilité et adoption se multiplient pour donner l’impact.
 
