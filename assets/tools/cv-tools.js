@@ -89,7 +89,7 @@
     for (var i = 0; i < I.length; i++) if (isFinite(I[i]) && isFinite(Ic[i])) { s2 += Math.pow(I[i] - Ic[i], 2); c2 += Ic[i] * Ic[i]; n++; }
     return Math.SQRT2 / Math.abs(d - 1) * Math.sqrt(s2 / n) / Math.sqrt(c2 / n);
   };
-  function pearson(a, b) {
+  function pearson(a, b, tiny) {
     if (a.length < 3) return NaN;
     var ma = 0, mb = 0, i;
     for (i = 0; i < a.length; i++) { ma += a[i]; mb += b[i]; }
@@ -97,16 +97,17 @@
     var sab = 0, saa = 0, sbb = 0;
     for (i = 0; i < a.length; i++) { sab += (a[i] - ma) * (b[i] - mb); saa += (a[i] - ma) * (a[i] - ma); sbb += (b[i] - mb) * (b[i] - mb); }
     var den = Math.sqrt(saa * sbb);
-    return den === 0 ? NaN : sab / den;
+    return den === 0 || Math.sqrt(Math.min(saa, sbb) / a.length) <= tiny ? NaN : sab / den;
   }
   CVT.forecastability = function (I, Ic, T, n, d) {
     var s = CVT.scv(I, Ic, d), e = I.map(function (v, i) { return v - Ic[i]; });
     if (s === 0) return { F: 1, scv: 0, rho_max: NaN, lag: NaN };
-    var best = -1, lagBest = NaN;
+    var best = -1, lagBest = NaN, top = 0;
+    for (var k = 0; k < e.length; k++) if (isFinite(e[k])) top = Math.max(top, Math.abs(I[k]), Math.abs(Ic[k]));
     for (var L = n; L <= Math.floor(T / 2); L++) {
       var a = [], b = [];
       for (var i = 0; i + L < e.length; i++) if (isFinite(e[i]) && isFinite(e[i + L])) { a.push(e[i]); b.push(e[i + L]); }
-      var r = Math.abs(pearson(a, b));
+      var r = Math.abs(pearson(a, b, 1e-12 * top));
       if (isFinite(r) && r > best) { best = r; lagBest = L; }
     }
     return { F: 1 + s * (best - 1), scv: s, rho_max: best, lag: lagBest };
@@ -119,10 +120,80 @@
     if (html !== undefined) e.innerHTML = html;
     return e;
   }
-  function fmt(v, p) { return (isFinite(v) ? v.toFixed(p === undefined ? 3 : p) : "n/a"); }
-  function parseCols(text) {            // one row per line, columns separated by spaces, tabs, commas or semicolons
-    var rows = text.trim().split(/\r?\n/).map(function (l) { return l.trim().split(/[\s,;]+/).map(Number); });
-    return rows.filter(function (r) { return r.length && r.every(function (v) { return !isNaN(v); }); });
+  function fmt(v, p) { return (isFinite(v) ? v.toFixed(p === undefined ? 3 : p).replace(/^-(0(?:\.0*)?)$/, "$1") : "n/a"); }
+  /* Pasted data: one row per time step, `count` numbers per row. Blank lines at both ends and a first row of titles are left out.
+     Any other row that cannot be read stops the reading: dropping it would shift every value after it. One long line is read as a list (count = 1).
+     second: words that name the second column; if the titles put it first, the two columns are swapped.
+     Returns { rows: [[...], ...], titles: number of the row of titles, or 0 } or { rows: [], stop: why, line: its number, word: what is written there, n: how many values }. */
+  function readSteps(text, count, second) {
+    var NONE = /^(?:na|n\/a|nan|null|none|inf|infinity|undefined|-+)?$/i, SHORT = /^"?[+\-\u2212]?[1-9]\d{0,2},\d{3}"?$/;
+    function bare(t) { return t.trim().replace(/^"(.*)"$/, "$1").trim(); }
+    // a title is a word: not a missing value, not a damaged number (12x), not a spreadsheet error (#N/A)
+    function isTitle(t) { t = bare(t); return isNaN(value(t)) && !NONE.test(t) && !/^[+\-\u2212]?[.,]?\d|^#\S*[!?\/]/.test(t); }
+    function value(t) {                 // decimal point or comma; spaces only between groups of three digits
+      t = bare(t).replace(/^\u2212/, "-");
+      return /^[+-]?(?:\d{1,3}(?:\s\d{3})+|\d+)?(?:[.,]\d*)?(?:e[+-]?\d+)?$/i.test(t) && /^[+-]?[.,]?\d/.test(t) ? parseFloat(t.replace(/\s/g, "").replace(",", ".")) : NaN;
+    }
+    function stop(why, line, word, n) { return { rows: [], stop: why, line: line, word: String(word || "").slice(0, 24), n: n, want: count, list: list }; }
+    function cells(t) { return sep ? t.split(sep) : t.trim().split(/\s+/); }
+    function any(q) { return L.some(function (t, k) { return k >= first && q.test(t.trim()); }); }
+    var L = String(text).replace(/^\ufeff/, "").split(/\r\n|\r|\n/), a = 0, b = L.length, first = 0, list = false, out = [], commas = 0, shorts = 0, unsure = null, i, j;
+    while (a < b && !L[a].trim()) a++;
+    while (b > a && !L[b - 1].trim()) b--;
+    L = L.slice(a, b);
+    var sep = L.some(function (t) { return /\t/.test(t); }) ? "\t" : L.some(function (t) { return /;/.test(t); }) ? ";" : "";
+    if (count === 1 && L.length === 1 && cells(L[0]).length > 2) {
+      L = cells(L[0]); list = true; a = 0; sep = "\n";
+      while (L.length > 1 && !L[L.length - 1].trim()) L.pop();
+    }
+    var titles = L.length > 1 && /[a-z\u00e0-\u00ff\u0370-\u03ff]/i.test(L[0]) ? L[0].split(sep || /[,\s]+/).filter(function (w) { return w.trim(); }) : [];
+    if (titles.length && titles.every(isTitle)) first = 1;
+    if (!sep && count === 2 && any(/,/) && !any(/[^\s,]\s+[^\s,]/)) {        // 450.5,400.2 is clear; 450,400 may also be one decimal number
+      if (!any(/\./) && !any(/,\s/) && !(first && /,/.test(L[0]))) return stop("comma", a + first + 1, L[first].trim());
+      sep = ",";
+    }
+    for (i = first; i < L.length; i++) {
+      var line = a + i + 1, q = cells(L[i]), v = [];
+      if (!L[i].trim()) return stop("blank", line);
+      while (q.length > count && !q[q.length - 1].trim()) q.pop();
+      if (q.length !== count) return stop("columns", line, "", q.length);
+      if (!sep && count === 2 && /^[+\-\u2212]?\d{1,3}$/.test(q[0]) && /^\d{3},\d+$/.test(q[1])) return stop("comma", line, L[i].trim());
+      for (j = 0; j < count; j++) {
+        var w = q[j].trim(), x = value(w);
+        if (NONE.test(bare(w))) return stop("missing", line);
+        if (!isFinite(x)) return stop("number", line, w);
+        if (w.indexOf(",") >= 0) { commas++; if (SHORT.test(w)) { shorts++; unsure = unsure || stop("thousand", line, w); } }   // 1,234: decimal comma or thousands?
+        v.push(x);
+      }
+      out.push(v);
+    }
+    if (shorts && shorts === commas) return unsure;
+    titles = first ? cells(L[0]) : [];
+    var swap = !!second && titles.length === 2 && second.test(titles[0]) && !second.test(titles[1]);
+    if (swap) out.forEach(function (r) { r.reverse(); });
+    return { rows: out, swapped: swap, titles: first ? a + 1 : 0, list: list, want: count };
+  }
+  function firstRow(r, en) {              // said after the number of rows read: the first one was taken for titles
+    return !r.titles ? "" : " (" + (r.list ? en ? "value " : "valeur " : en ? "row " : "ligne ") + r.titles + (en ? ": title" : " : titre") + (r.want > 1 ? "s" : "") + ")";
+  }
+  function whyStopped(r, en) {
+    var at = (r.list ? en ? "Value " : "Valeur " : en ? "Row " : "Ligne ") + r.line, w = en ? "“" + r.word + "”" : "« " + r.word + " »", c = en ? ": " : " : ";
+    if (r.stop === "comma") return at + c + w + (en ? " can be read in two ways. Separate the columns with a semicolon. Nothing was computed." : " peut se lire de deux façons. Séparez les colonnes par un point-virgule. Rien n’a été calculé.");
+    if (r.stop === "thousand") return at + c + w + (en ? " may be a decimal number or thousands. Write thousands without a comma, or decimals with a point. Nothing was computed."
+      : " peut être un nombre à virgule ou un millier. Écrivez les milliers sans virgule, ou les décimales avec un point. Rien n’a été calculé.");
+    return at + (r.stop === "blank" ? en ? " is empty." : " vide."
+      : r.stop === "columns" ? c + r.n + (en ? " value" : " valeur") + (r.n > 1 ? "s" : "") + (en ? " instead of " : " au lieu de ") + r.want + "."
+        : r.stop === "missing" ? c + (en ? "a value is missing." : "valeur manquante.") : c + w + (en ? " is not a number." : " n’est pas un nombre.")) +
+      (en ? " Nothing was computed: each time step needs a complete row, otherwise everything after it is shifted." : " Rien n’a été calculé : il faut une ligne complète par pas de temps, sinon toute la suite est décalée.");
+  }
+  var FORECAST = /pr[ée]v|forecast|predict|\bfc\b/i, CLEARSKY = /clair|clear|csky|(?:^|[^a-z])cs(?:$|[^a-z])/i;   // names of the second column of NICE, of sCV
+  // Says why nothing was computed (msg), or how many rows were read. Charts of the former series turn pale until the data can be read.
+  function refuse(box, msg, read) {
+    var en = document.documentElement.lang !== "fr", old = box.querySelector(".cvt-2x2"), n = read.rows.length, near = box.querySelector(".cvt-read");
+    if (old) old.style.opacity = msg ? ".3" : "";
+    if (msg) box.querySelector(".cvt-out").textContent = msg + (old ? en ? " The pale charts are the previous ones." : " Les graphiques en pâle sont les précédents." : "");
+    if (near) near.textContent = msg ? msg : n + (en ? " rows read" : " lignes lues") + (read.swapped ? en ? ", columns put in the right order from their titles" : ", colonnes remises dans l’ordre d’après leurs titres" : firstRow(read, en)) + ".";
+    return !!msg;
   }
   function slider(label, id, min, max, step, val, unit) {
     return '<label class="cvt-row" for="' + id + '"><span>' + label + '</span><input type="range" id="' + id + '" min="' + min + '" max="' + max +
@@ -135,25 +206,55 @@
     var raw = span / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
     return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p;
   }
+  // top of an axis: 5 % above the largest value (1.05 times this value goes below it when every value is negative)
+  function above(v) { var hi = Math.max.apply(null, v), d = hi - Math.min.apply(null, v); return hi > 0 ? hi * 1.05 : d > 0 ? hi + 0.05 * d : hi + 1; }
+  // decimals of errors written side by side, in the unit of the data: base, more when the smallest is below 1 (0.063 MW must not read 0.1)
+  function places(list, base) { var top = Math.max.apply(null, list), v = list.filter(function (e) { return e > 1e-9 * top; }), low = Math.min.apply(null, v); return v.length && low < 1 ? Math.min(12, base - Math.floor(Math.log10(low))) : base; }
+  // Keep the usual precision unless rounding would erase a small score or turn it into a tie.
+  function scoreText(v, digits, write, limit) {
+    var a = Math.abs(v);
+    if (!isFinite(v)) return write(v, digits);
+    if (a < 1e-12) return write(0, digits);                              // rounding noise is not a score
+    if (limit && Math.abs(v - limit) <= 1e-9 * limit) return write(limit, digits);
+    var gap = limit ? Math.abs(limit - v) : Infinity;
+    if (a < Math.pow(10, -digits)) {
+      if (a < 1e-7) return v.toExponential(2).replace(".", write(1.5, 1).charAt(1));
+      digits = Math.max(digits, 2 - Math.floor(Math.log10(a)));
+    }
+    if (gap < 0.5 * Math.pow(10, -digits) || (limit && +v.toFixed(digits) === limit)) {
+      digits = Math.max(digits, Math.ceil(-Math.log10(gap)));
+    }
+    return write(v, digits);
+  }
+  function mark(v, step) {
+    if (Math.abs(v) < 1e-6 * step) return 0;
+    // The tick spacing decides the precision, even on a large offset.
+    var digits = 1 + Math.floor(Math.log10(Math.abs(v))) - Math.floor(Math.log10(step) + 1e-9);
+    return +v.toPrecision(Math.min(17, Math.max(6, digits)));
+  }
+  // the gap to the clear sky never changes, but for the rounding of its decimals: it has no memory to measure
+  function steady(I, C) { var lo = Infinity, hi = -Infinity, top = 0; for (var i = 0; i < I.length; i++) { var e = I[i] - C[i]; if (e < lo) lo = e; if (e > hi) hi = e; top = Math.max(top, Math.abs(I[i]), Math.abs(C[i])); } return hi - lo <= 1e-12 * top; }
   function lineChart(series, opt) {     // series: [{pts:[[x,y]], color, label, dash}]
     var W = 640, H = 300, L = 70, R = 14, Tm = 14, B = 42, xs = [], ys = [];
     series.forEach(function (s) { s.pts.forEach(function (p) { xs.push(p[0]); ys.push(p[1]); }); });
     var x0 = opt.xmin !== undefined ? opt.xmin : Math.min.apply(null, xs), x1 = opt.xmax !== undefined ? opt.xmax : Math.max.apply(null, xs);
-    var y0 = opt.ymin !== undefined ? opt.ymin : Math.min(0, Math.min.apply(null, ys)), y1 = Math.max.apply(null, ys) * 1.05 || 1;
+    var y0 = opt.ymin !== undefined ? opt.ymin : Math.min(0, Math.min.apply(null, ys)), y1 = above(ys);
     if (opt.ymax !== undefined) y1 = opt.ymax;
+    if (!(y1 - y0 > 1e-12)) y1 = y0 + 1;     // errors of 1e-14 are rounding: a plain axis
+    var s0 = niceStep(y1 - y0), far = 0; for (var u = Math.ceil(y0 / s0) * s0; u <= y1 + 1e-9 * s0; u += s0) far = Math.max(far, String(mark(u, s0)).length); if (far > 5) L = 30 + 12 * far;   // room for long numbers
     function X(v) { return L + (v - x0) / (x1 - x0) * (W - L - R); }
     function Y(v) { return H - B - (Math.min(v, y1) - y0) / (y1 - y0) * (H - Tm - B); }
     var g = '<svg viewBox="0 0 ' + W + " " + H + '" class="cvt-chart" role="img" aria-label="' + (opt.aria || "") + '">';
     var sy = niceStep(y1 - y0), sx = niceStep(x1 - x0), v;
-    for (v = Math.ceil(y0 / sy) * sy; v <= y1 + 1e-9; v += sy) {
+    for (v = Math.ceil(y0 / sy) * sy; v <= y1 + 1e-9 * sy; v += sy) {
       g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" class="grid"/>';
-      g += '<text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + dc(+v.toPrecision(6)) + "</text>";
+      g += '<text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + dc(mark(v, sy)) + "</text>";
     }
-    for (v = Math.ceil(x0 / sx) * sx; v <= x1 + 1e-9; v += sx) {
-      g += '<text x="' + X(v) + '" y="' + (H - B + 17) + '" text-anchor="middle">' + dc(+v.toPrecision(6)) + "</text>";
+    for (v = Math.ceil(x0 / sx) * sx; v <= x1 + 1e-9 * sx; v += sx) {
+      g += '<text x="' + X(v) + '" y="' + (H - B + 17) + '" text-anchor="middle">' + dc(mark(v, sx)) + "</text>";
     }
     g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="#9fb0c0"/>';
-    g += '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 6) + '" text-anchor="middle" class="ax">' + opt.xlabel + "</text>";
+    g += '<text x="' + Math.min((L + W - R) / 2, 348) + '" y="' + (H - 6) + '" text-anchor="middle" class="ax">' + opt.xlabel + "</text>";
     g += '<text transform="translate(14 ' + ((Tm + H - B) / 2) + ') rotate(-90)" text-anchor="middle" class="ax">' + opt.ylabel + "</text>";
     series.forEach(function (s) {
       if (s.marker) { g += '<circle cx="' + X(s.pts[0][0]) + '" cy="' + Y(s.pts[0][1]) + '" r="5" fill="' + s.color + '"/>'; return; }
@@ -240,12 +341,12 @@
   }
   function dataBox(id, cols, hint) {
     var d = demo(), rows = d.x.map(function (v, i) { return cols.map(function (c) { return d[c][i]; }).join("\t"); }).join("\n");
-    return '<label class="cvt-data" for="' + id + '"><span>' + hint + '</span><textarea id="' + id + '" rows="6" spellcheck="false">' + rows + "</textarea></label>";
+    return '<label class="cvt-data" for="' + id + '"><span>' + hint + '</span><textarea id="' + id + '" rows="6" spellcheck="false">' + rows + '</textarea></label><p class="cvt-hint cvt-read"></p>';
   }
   function mountNICE(box) {
     var fr = document.documentElement.lang === "fr";
     var local = function (v, digits) { var s = fmt(v, digits); return fr ? s.replace(".", ",") : s; };
-    var nv = function (v) { return isFinite(v) && v > 1.0005 ? "&gt; 1" : local(v); };
+    var nv = function (v) { return isFinite(v) && v > 1 + 1e-9 ? "&gt; 1" : scoreText(v, 3, local, 1); };
     var tests = fr
       ? '<p class="cvt-note">Comparé au code de référence : <a href="/tools/js-tests.html">cas de vérification</a>. Le calcul se fait dans votre navigateur ; aucune donnée n’est envoyée.</p>'
       : TESTS;
@@ -265,13 +366,13 @@
     function upd() {
       var lag = Math.max(1, Math.round(+box.querySelector("#ni-n").value || 1));
       if (ta.value === demoText && lag !== demoLag) { demoText = ta.value = demoFor(lag); demoLag = lag; }
-      var rows = parseCols(ta.value), y = rows.map(function (r) { return r[0]; }), f = rows.map(function (r) { return r[1]; });
+      var read = readSteps(ta.value, 2, FORECAST), rows = read.rows, y = rows.map(function (r) { return r[0]; }), f = rows.map(function (r) { return r[1]; });
       var ref = y.map(function (v, i) { return i >= lag ? y[i - lag] : NaN; });
-      if (y.length < lag + 3) { box.querySelector(".cvt-out").innerHTML = fr ? "<p>Il faut au moins n + 3 lignes.</p>" : "<p>Paste at least n + 3 rows.</p>"; return; }
-      var m = CVT.nice(y, f, ref);
+      if (refuse(box, read.stop ? whyStopped(read, document.documentElement.lang !== "fr") : y.length < lag + 3 ? (fr ? "Il faut au moins n + 3 lignes." : "Paste at least n + 3 rows.") : "", read)) return;
+      var m = CVT.nice(y, f, ref), dE = places([m.E1_model, m.E2_model, m.E3_model, m.E1_ref, m.E2_ref, m.E3_ref], 2);
       box.querySelector(".cvt-out").innerHTML = '<table class="cvt-table"><tr><th></th><th>k = 1 (MAE)</th><th>k = 2 (RMSE)</th><th>k = 3</th></tr>' +
-        "<tr><th>" + (fr ? "Erreur du modèle" : "model error") + " E<sub>k</sub></th><td>" + local(m.E1_model, 2) + "</td><td>" + local(m.E2_model, 2) + "</td><td>" + local(m.E3_model, 2) + "</td></tr>" +
-        "<tr><th>" + (fr ? "Erreur de persistance simple" : "simple persistence error") + "</th><td>" + local(m.E1_ref, 2) + "</td><td>" + local(m.E2_ref, 2) + "</td><td>" + local(m.E3_ref, 2) + "</td></tr>" +
+        "<tr><th>" + (fr ? "Erreur du modèle" : "model error") + " E<sub>k</sub></th><td>" + local(m.E1_model, dE) + "</td><td>" + local(m.E2_model, dE) + "</td><td>" + local(m.E3_model, dE) + "</td></tr>" +
+        "<tr><th>" + (fr ? "Erreur de persistance simple" : "simple persistence error") + "</th><td>" + local(m.E1_ref, dE) + "</td><td>" + local(m.E2_ref, dE) + "</td><td>" + local(m.E3_ref, dE) + "</td></tr>" +
         "<tr><th>NICE<sup>k</sup></th><td>" + nv(m.NICE1) + "</td><td>" + nv(m.NICE2) + "</td><td>" + nv(m.NICE3) + "</td></tr></table>" +
         (fr
           ? "<p>NICE<sup>Σ</sup> = <strong>" + nv(m.NICE_Sigma) + "</strong> sur " + m.n + " observations (poids égaux). " +
@@ -355,16 +456,16 @@
       return bestMid;
     }
     function upd() {
-      var x = parseCols(box.querySelector("#bl-d").value).map(function (r) { return r[0]; }), T = Math.round(+box.querySelector("#bl-T").value), hEl = box.querySelector("#bl-h");
+      var read = readSteps(box.querySelector("#bl-d").value, 1), x = read.rows.map(function (r) { return r[0]; }), T = Math.round(+box.querySelector("#bl-T").value), hEl = box.querySelector("#bl-h");
       hEl.max = Math.max(1, T); var h = +hEl.value; box.querySelector("#bl-h-o").textContent = h;
-      if (!(T >= 2) || x.length < 3 * T || h > T) { box.querySelector(".cvt-out").innerHTML = "<p>" + tr("Il faut au moins trois périodes de données et h ≤ T.", "Need at least three periods of data and h ≤ T.") + "</p>"; return; }
-      var e = errs(x, T, h), best = Math.min(e.p, e.c), gain = best > 0 && e.m > 0 ? (best - e.b.rmse) / e.m : NaN;
-      box.querySelector(".cvt-out").innerHTML = "<p>" + tr("RMSE sur les mêmes cibles", "RMSE on the same targets") + tr(" : ", ": ") + "BLEND <strong>" + local(e.b.rmse, 1) + "</strong> · " + tr("persistance", "persistence") + " " + local(e.p, 1) +
-        " · " + tr("persistance cyclique", "cyclic persistence") + " " + local(e.c, 1) + ".</p>" + (h === T
+      if (refuse(box, read.stop ? whyStopped(read, document.documentElement.lang !== "fr") : !(T >= 2) || x.length < 3 * T || h > T ? tr("Il faut au moins trois périodes de données et h ≤ T.", "Need at least three periods of data and h ≤ T.") : "", read)) return;
+      var e = errs(x, T, h), best = Math.min(e.p, e.c), gain = best > 0 && e.m > 0 ? (best - e.b.rmse) / e.m : NaN, dE = places([e.b.rmse, e.p, e.c], 1);
+      box.querySelector(".cvt-out").innerHTML = "<p>" + tr("RMSE sur les mêmes cibles", "RMSE on the same targets") + tr(" : ", ": ") + "BLEND <strong>" + local(e.b.rmse, dE) + "</strong> · " + tr("persistance", "persistence") + " " + local(e.p, dE) +
+        " · " + tr("persistance cyclique", "cyclic persistence") + " " + local(e.c, dE) + ".</p>" + (h === T
         ? "<p>" + tr("À h = T, les deux persistances donnent la même prévision pour chaque cible. Modifier λ ne change alors aucune prévision.",
           "At h = T, both persistence forecasts coincide at every target. Changing λ has no effect on the forecasts.") + "</p>"
-        : isFinite(gain) ? "<p>" + tr("nRMSE (RMSE divisée par la moyenne des cibles, sans unité)", "nRMSE (RMSE divided by the mean of the targets, no unit)") + tr(" : ", ": ") + "BLEND <strong>" + local(e.b.rmse / e.m, 3) + "</strong>, " + tr("contre", "against") + " " + local(best / e.m, 3) + " " +
-        (e.p < e.c ? tr("pour la persistance, la meilleure des deux à cet horizon", "for persistence, the better of the two at this horizon") : tr("pour la persistance cyclique, la meilleure des deux à cet horizon", "for cyclic persistence, the better of the two at this horizon")) + ". " + tr("Gain :", "Gain:") + " <strong>" + local(gain, 3) + "</strong>.</p>" : "");
+        : isFinite(gain) ? "<p>" + tr("nRMSE (RMSE divisée par la moyenne des cibles, sans unité)", "nRMSE (RMSE divided by the mean of the targets, no unit)") + tr(" : ", ": ") + "BLEND <strong>" + scoreText(e.b.rmse / e.m, 3, local) + "</strong>, " + tr("contre", "against") + " " + scoreText(best / e.m, 3, local) + " " +
+        (e.p < e.c ? tr("pour la persistance, la meilleure des deux à cet horizon", "for persistence, the better of the two at this horizon") : tr("pour la persistance cyclique, la meilleure des deux à cet horizon", "for cyclic persistence, the better of the two at this horizon")) + ". " + tr("Gain :", "Gain:") + " <strong>" + scoreText(gain, 3, local) + "</strong>.</p>" : "");
       // 1. the forecast itself over three whole periods, starting in the middle of the night
       var q0 = nightStart(x, T), k0 = ((q0 - T - h) % T + 2 * T) % T, nper = Math.max(1, Math.floor((e.b.pred.length - k0) / T) - 2), wEl = box.querySelector("#bl-w");
       wEl.max = nper; if (+wEl.value > nper) wEl.value = nper;
@@ -394,10 +495,12 @@
       var p = +phEl.value - 1, ls = e.b.lambda[p], ys = [], rs = [], cs = [];
       box.querySelector("#bl-ph-o").textContent = p + 1; box.querySelector("#bl-l-o").textContent = local(lu, 2);
       for (t = T + 1; t <= x.length - h; t++) if ((t - 1) % T === p) { ys.push(x[t + h - 1]); rs.push(x[t - 1]); cs.push(x[t + h - T - 1]); }
-      function E(l) { var s2 = 0; for (var i = 0; i < ys.length; i++) s2 += Math.pow(ys[i] - (1 - l) * cs[i] - l * rs[i], 2); return Math.sqrt(s2 / ys.length); }
+      var big = ys.concat(cs, rs).reduce(function (m, v) { return Math.max(m, Math.abs(v)); }, 0);
+      function E(l) { var s2 = 0; for (var i = 0; i < ys.length; i++) s2 += Math.pow(ys[i] - (1 - l) * cs[i] - l * rs[i], 2); var e2 = Math.sqrt(s2 / ys.length); return e2 > 1e-12 * big ? e2 : 0; }
       var par = []; for (var j = 0; j <= 50; j++) par.push([j / 50, E(j / 50)]);
-      box.querySelector(".bl-o2").innerHTML = "<p>" + tr("Départ au pas", "Start at step") + " " + (p + 1) + " (" + ys.length + " " + tr("cibles) : ", "targets): ") + tr("persistance cyclique", "cyclic persistence") + " (λ = 0) " + local(E(0), 1) + " · " + tr("persistance", "persistence") + " (λ = 1) " + local(E(1), 1) +
-        " · " + tr("votre λ", "your λ") + " = " + local(lu, 2) + tr(" : <strong>", ": <strong>") + local(E(lu), 1) + "</strong> · BLEND λ = " + local(ls, 2) + tr(" : <strong>", ": <strong>") + local(E(ls), 1) + "</strong>.</p>";
+      var dF = places([E(0), E(1), E(lu), E(ls)], 1);
+      box.querySelector(".bl-o2").innerHTML = "<p>" + tr("Départ au pas", "Start at step") + " " + (p + 1) + " (" + ys.length + " " + tr("cibles) : ", "targets): ") + tr("persistance cyclique", "cyclic persistence") + " (λ = 0) " + local(E(0), dF) + " · " + tr("persistance", "persistence") + " (λ = 1) " + local(E(1), dF) +
+        " · " + tr("votre λ", "your λ") + " = " + local(lu, 2) + tr(" : <strong>", ": <strong>") + local(E(lu), dF) + "</strong> · BLEND λ = " + local(ls, 2) + tr(" : <strong>", ": <strong>") + local(E(ls), dF) + "</strong>.</p>";
       box.querySelector(".bl-p2").innerHTML = lineChart([{ pts: par, color: "#3c8d5a", label: tr("RMSE de cette phase selon λ", "RMSE at this phase against λ") },
         { pts: [[lu, E(lu)]], color: "#7252a3", marker: true, label: tr("votre λ", "your λ") }, { pts: [[ls, E(ls)]], color: "#3c8d5a", marker: true, label: tr("λ de BLEND", "BLEND λ") }],
         { xlabel: tr("λ (0 = période précédente, 1 = dernière valeur)", "λ (0 = one period earlier, 1 = latest value)"), ylabel: "RMSE", xmin: 0, xmax: 1, ymin: 0.8 * E(ls), aria: tr("Erreur à une phase selon le poids du mélange", "Error at one phase against the blending weight") });
@@ -432,18 +535,18 @@
       ? '<p class="cvt-note">Vérifié par comparaison avec le code de référence : <a href="/tools/js-tests.html">cas de test</a>. Tout s’exécute dans votre navigateur ; aucune donnée n’est envoyée.</p>'
       : TESTS;
     box.innerHTML = dataBox("sc-d", ["x", "cs"], fr
-      ? "Deux colonnes : irradiance mesurée puis irradiance de ciel clair (une ligne par pas de temps). Démonstration horaire chargée ; vous pouvez coller vos données."
-      : "Two columns: measured irradiance, clear-sky irradiance (one row per time step). Demo data loaded (hourly); paste your own.") +
+      ? "Deux colonnes : irradiance mesurée puis irradiance de ciel clair (une ligne par pas de temps). Série d’exemple : 20 jours simulés, heure par heure, avec des nuages qui durent quelques heures. Vous pouvez coller vos données."
+      : "Two columns: measured irradiance, clear-sky irradiance (one row per time step). Example series: 20 simulated days, hour by hour, with clouds that last a few hours. You can paste your own data.") +
       '<div class="cvt-grid">' + num(fr ? "Pas de temps par jour T" : "Steps per day T", "sc-T", 24, 1) + slider(fr ? "Horizon n" : "Horizon n", "sc-n", 1, 12, 1, 1, fr ? "pas" : "steps") + num(fr ? "Plancher diffus d (fraction de lumière restant sous un nuage épais)" : "Diffuse floor d (fraction of light left under thick cloud)", "sc-dd", 0.2, 0.05) + "</div>" +
       '<div class="cvt-out" aria-live="polite"></div>' + tests;
     function upd() {
-      var rows = parseCols(box.querySelector("#sc-d").value), I = rows.map(function (r) { return r[0]; }), C = rows.map(function (r) { return r[1]; });
+      var read = readSteps(box.querySelector("#sc-d").value, 2, CLEARSKY), rows = read.rows, I = rows.map(function (r) { return r[0]; }), C = rows.map(function (r) { return r[1]; });
       var T = Math.round(+box.querySelector("#sc-T").value), n = +box.querySelector("#sc-n").value, d = +box.querySelector("#sc-dd").value;
       box.querySelector("#sc-n-o").textContent = n;
-      if (I.length <= T / 2 + 2 || n > T / 2 || !(d >= 0 && d < 1)) { box.querySelector(".cvt-out").innerHTML = fr
-        ? "<p>Il faut plus de lignes que T/2 + 2, un horizon n ≤ T/2 et une fraction diffuse 0 ≤ d &lt; 1.</p>"
-        : "<p>Need more rows than T/2 + 2, n ≤ T/2 and 0 ≤ d &lt; 1.</p>"; return; }
+      if (refuse(box, read.stop ? whyStopped(read, document.documentElement.lang !== "fr") : I.length <= T / 2 + 2 || n > T / 2 || !(d >= 0 && d < 1) ? (fr ? "Il faut plus de lignes que T/2 + 2, un horizon n ≤ T/2 et une fraction diffuse 0 ≤ d < 1." : "Need more rows than T/2 + 2, n ≤ T/2 and 0 ≤ d < 1.") : "", read)) return;
       var r = CVT.forecastability(I, C, T, n, d);
+      if (refuse(box, !isFinite(r.scv) ? (fr ? "sCV indéfini : le ciel clair est nul sur toutes les lignes." : "sCV is undefined: the clear sky is zero on every row.") : r.scv > 0 && (!(r.rho_max >= 0) || steady(I, C)) ? (fr ? "F indéfini : l’écart au ciel clair est constant sur les lignes comparées, il n’a pas d’autocorrélation. sCV = " : "F is undefined: the gap to the clear sky is constant on the rows compared, so it has no autocorrelation. sCV = ") + (fr ? fmtLocale(r.scv) : fmt(r.scv)) + "." : "", read)) return;
+      if (r.scv === 0) { box.querySelector(".cvt-out").innerHTML = fr ? "<p>sCV = <strong>0</strong> · F = <strong>1</strong> : aucun écart au ciel clair, donc rien dont mesurer la mémoire.</p>" : "<p>sCV = <strong>0</strong> · F = <strong>1</strong>: no gap to the clear sky, so there is no memory to measure.</p>"; return; }
       box.querySelector(".cvt-out").innerHTML = fr
         ? "<p>sCV = <strong>" + fmtLocale(r.scv) + "</strong> (0 : ciel clair ; 1 : alternance aléatoire entre ciel clair et couvert) · " +
           "ρ<sub>max</sub> = " + fmtLocale(r.rho_max) + " au retard " + r.lag + " · F = <strong>" + fmtLocale(r.F) + "</strong> (plus F est élevé, plus cet horizon est prévisible selon l’indice).</p>"
@@ -693,6 +796,7 @@
       if (f && !box.dataset.ready) { box.dataset.ready = "1"; f(box); stickyControls(box); }
     });
   }
+  CVT.readSteps = readSteps; CVT.whyStopped = whyStopped; CVT.firstRow = firstRow; CVT.FORECAST = FORECAST; CVT.CLEARSKY = CLEARSKY;
   window.CVT = CVT;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
